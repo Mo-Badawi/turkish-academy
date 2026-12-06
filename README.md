@@ -1,6 +1,10 @@
 # Turkish Academy
 
-An interactive Turkish course (A1 complete; A2–C2 on the roadmap) with an Arabic (RTL), English or Turkish interface. Turkish is always the language being learned.
+An interactive Turkish course (A1 and A2 complete; B1–C2 on the roadmap) with an Arabic (RTL), English or Turkish interface. Turkish is always the language being learned.
+
+**▶ Try it live: https://mo-badawi.github.io/turkish-academy/**
+
+The live site is `index.html` in this repository — the whole app built into one self-contained file (`npm run build:single`, then copy `dist/turkish-academy.html` to `index.html`). Progress is saved in your browser only.
 
 ## Run
 
