@@ -18,6 +18,13 @@ export interface Gloss {
   ar: string;
 }
 
+export type SceneId =
+  | "istanbul" | "cappadocia" | "ankara" | "izmir" | "bursa" | "village" | "coast" | "eskisehir"
+  | "trabzon" | "rize" | "amasra" | "sinop"
+  | "gaziantep" | "hatay" | "urfa" | "mersin"
+  | "konya" | "mardin" | "edirne" | "canakkale"
+  | "topkapi" | "aksehir" | "kars" | "galata";
+
 export type CEFR = "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
 export type NativeLanguage = "ar" | "en" | "other";
 
@@ -56,7 +63,59 @@ export type GrammarTag =
   | "future"
   | "past"
   | "ability"
-  | "past-to-be";
+  | "past-to-be"
+  // B1
+  | "reported-past"
+  | "past-continuous"
+  | "evidential"
+  | "necessity"
+  | "conditional"
+  | "wish"
+  | "reason-purpose"
+  | "relative-an"
+  | "relative-dik"
+  | "noun-clause"
+  | "reported-speech"
+  | "converbs"
+  // B2
+  | "passive"
+  | "causative"
+  | "formal-register"
+  | "concession"
+  | "cause-effect"
+  | "connectors"
+  | "unreal-conditional"
+  | "pluperfect"
+  | "inference"
+  | "derivation"
+  | "reflexive-reciprocal"
+  | "time-clauses"
+  // C1
+  | "idioms"
+  | "proverbs"
+  | "ki"
+  | "academic"
+  | "describing-data"
+  | "nominalization"
+  | "business"
+  | "emphasis"
+  | "modality"
+  | "literary-narrative"
+  | "register"
+  | "essay"
+  // C2
+  | "ottoman-loans"
+  | "false-friends"
+  | "legal-language"
+  | "humour"
+  | "colloquial"
+  | "pragmatics"
+  | "dialects"
+  | "advanced-morphology"
+  | "media-rhetoric"
+  | "poetry"
+  | "stylistics"
+  | "capstone";
 
 export type TopicId =
   | "alphabet"
@@ -77,7 +136,19 @@ export type TopicId =
   | "shopping"
   | "colors"
   | "leisure"
-  | "feelings";
+  | "feelings"
+  | "stories"
+  | "society"
+  | "work"
+  | "health"
+  | "nature"
+  | "media"
+  | "science"
+  | "academic"
+  | "business"
+  | "idioms"
+  | "arts"
+  | "heritage";
 
 export interface VocabItem {
   id: string;
@@ -264,7 +335,7 @@ export interface Unit {
   destination: L10n;
   title: L10n;
   description: L10n;
-  scene: "istanbul" | "cappadocia" | "ankara" | "izmir" | "bursa" | "village" | "coast" | "eskisehir";
+  scene: SceneId;
   lessons: string[];
   checkpoint: string;
 }

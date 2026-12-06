@@ -4,6 +4,7 @@
  */
 import clsx from "clsx";
 import type { Unit } from "@/content/types";
+import { Aksehir, Amasra, Canakkale, Edirne, Galata, Gaziantep, Hatay, Kars, Konya, Mardin, Mersin, Rize, Sinop, Topkapi, Trabzon, Urfa } from "./ScenesB";
 
 function Sky({ id, from, to }: { id: string; from: string; to: string }) {
   return (
@@ -287,7 +288,13 @@ function Eskisehir() {
   );
 }
 
-const SCENES = { istanbul: Istanbul, cappadocia: Cappadocia, ankara: Ankara, izmir: Izmir, bursa: Bursa, village: Safranbolu, coast: Antalya, eskisehir: Eskisehir };
+const SCENES: Record<Unit["scene"], () => React.JSX.Element> = {
+  istanbul: Istanbul, cappadocia: Cappadocia, ankara: Ankara, izmir: Izmir, bursa: Bursa, village: Safranbolu, coast: Antalya, eskisehir: Eskisehir,
+  trabzon: Trabzon, rize: Rize, amasra: Amasra, sinop: Sinop,
+  gaziantep: Gaziantep, hatay: Hatay, urfa: Urfa, mersin: Mersin,
+  konya: Konya, mardin: Mardin, edirne: Edirne, canakkale: Canakkale,
+  topkapi: Topkapi, aksehir: Aksehir, kars: Kars, galata: Galata,
+};
 
 export function Scene({ scene, className, locked }: { scene: Unit["scene"]; className?: string; locked?: boolean }) {
   const S = SCENES[scene];
@@ -311,6 +318,16 @@ const SCENARIO_BG: Record<string, string> = {
   shop: "from-[#f7d3e2] to-[#e39ab9]",
   home: "from-[#e2ecd2] to-[#b9cf95]",
   clinic: "from-[#dbeefa] to-[#9fcbe9]",
+  office: "from-[#e3e6ee] to-[#b7bfd2]",
+  bank: "from-[#e6efe0] to-[#b5cda1]",
+  police: "from-[#dfe6f5] to-[#a9b9de]",
+  interview: "from-[#efe3f6] to-[#c9a9de]",
+  news: "from-[#f3e3d3] to-[#d9b08a]",
+  meeting: "from-[#e1eef1] to-[#a3c9d1]",
+  conference: "from-[#ece4d6] to-[#cdb48c]",
+  court: "from-[#efe8dc] to-[#c8b48f]",
+  radio: "from-[#f6e1d1] to-[#e4a88a]",
+  teahouse: "from-[#f2dcc2] to-[#d9a476]",
 };
 
 export function ScenarioScene({ scene, emoji, className }: { scene: string; emoji: string; className?: string }) {

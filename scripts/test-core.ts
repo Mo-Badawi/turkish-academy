@@ -15,7 +15,7 @@ import { VOCAB, VOCAB_BY_ID } from "@/content/vocabulary";
 import { mastery, newCard, review } from "@/lib/fsrs";
 import { emptyUserData } from "@/lib/model";
 import { checkpointUnlocked, lessonUnlocked, nextStep, unitUnlocked } from "@/lib/progress";
-import { aorist, checkTyped, future, locative, nounCase, past, PERSONS, plural, possessive, presentContinuous, questionParticle, toBe } from "@/lib/turkish";
+import { aorist, checkTyped, lowerTr, future, locative, nounCase, past, PERSONS, plural, possessive, presentContinuous, questionParticle, toBe } from "@/lib/turkish";
 
 let failures = 0;
 let passes = 0;
@@ -108,6 +108,14 @@ for (const u of UNITS) {
   ok(TESTS.some((t) => t.id === u.checkpoint), `${u.id} → unknown checkpoint ${u.checkpoint}`);
 }
 for (const w of WRITING_TASKS) ok(UNITS.some((u) => u.id === w.unit), `writing ${w.id} → unknown unit`);
+// Every model answer must be accepted by the writing page: word minimum + all of its checks.
+for (const w of WRITING_TASKS) {
+  const min = w.minWords ?? 15;
+  const n = w.model.trim().split(/\s+/).length;
+  ok(n >= min, `writing ${w.id}: model has ${n} words, minimum is ${min}`);
+  const text = lowerTr(w.model);
+  for (const c of w.checks) ok("any" in c && c.any ? c.any.some((x) => text.includes(x)) : new RegExp((c as { regex: string }).regex, "u").test(text), `writing ${w.id}: model fails check ${c.id}`);
+}
 ok(new Set(ACHIEVEMENTS.map((a) => a.id)).size === ACHIEVEMENTS.length, "duplicate achievement ids");
 ok(Object.keys(STATIC_EXERCISES).length > 150, "exercise index populated");
 eq(exerciseById("g-mean-elma")?.kind, "choice", "generated exercise id round-trips");

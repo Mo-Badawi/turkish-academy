@@ -1,4 +1,8 @@
 import { L, G, choice } from "./builders";
+import { SCENARIOS_B1 } from "./scenarios-b1";
+import { SCENARIOS_B2 } from "./scenarios-b2";
+import { SCENARIOS_C1 } from "./scenarios-c1";
+import { SCENARIOS_C2 } from "./scenarios-c2";
 import type { Scenario } from "./types";
 
 const Q = L("Comprehension check", "سؤال فهم", "Anlama sorusu");
@@ -438,6 +442,10 @@ export const SCENARIOS: Scenario[] = [
       choice({ id: "sca4-q3", skill: "reading", prompt: L("Your neighbour is ill. What do you say?", "جارك مريض. ماذا تقول؟", "Komşun hasta. Ne dersin?"), options: [{ tr: "Geçmiş olsun!" }, { tr: "Afiyet olsun!" }, { tr: "Kolay gelsin!" }], answer: 0, explain: L("To someone ill: Geçmiş olsun.", "للمريض: Geçmiş olsun.", "Geçmiş olsun") }),
     ],
   },
+  ...SCENARIOS_B1,
+  ...SCENARIOS_B2,
+  ...SCENARIOS_C1,
+  ...SCENARIOS_C2,
 ];
 
 export const SCENARIO_BY_ID: Record<string, Scenario> = Object.fromEntries(SCENARIOS.map((s) => [s.id, s]));

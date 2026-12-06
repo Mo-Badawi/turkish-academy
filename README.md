@@ -1,6 +1,6 @@
 # Turkish Academy
 
-An interactive Turkish course (A1 and A2 complete; B1–C2 on the roadmap) with an Arabic (RTL), English or Turkish interface. Turkish is always the language being learned.
+An interactive Turkish course from A0 to C2 (all six CEFR levels complete) with an Arabic (RTL), English or Turkish interface. Turkish is always the language being learned.
 
 **▶ Try it live: https://mo-badawi.github.io/turkish-academy/**
 
@@ -22,9 +22,9 @@ Requires Node 20+ (tests use Node's built-in TypeScript stripping, Node 22.6+).
 
 | Area | Where |
 |---|---|
-| Curriculum: 4 units, 10 lessons, checkpoints, final exam | `src/content/lessons/*`, `curriculum.ts`, `tests.ts` |
-| ~195 A1 words (emoji picture, AR/EN gloss, example, notes) | `src/content/vocabulary.ts` |
-| 14 grammar topics, 7 real-life scenarios, achievements | `grammar.ts`, `scenarios.ts`, `achievements.ts` |
+| Curriculum: 6 levels, 24 units (one Turkish city each), 70 lessons, 24 checkpoints, 6 final exams, reading tests, writing tasks | `src/content/lessons/*`, `curriculum.ts`, `tests*.ts` |
+| 862 words A1–C2 (emoji picture, AR/EN gloss, example, notes) | `src/content/vocabulary*.ts` |
+| 75 grammar topics, 23 real-life scenarios, achievements | `grammar.ts`, `scenarios.ts`, `achievements.ts` |
 | Exercise engine (choice, listen, match, fill, arrange, translate, type/dictation, suffix building, dialogue, speak) | `src/components/exercises/*`, `components/lesson/Player.tsx` |
 | Vowel harmony / suffix engine (used by the Harmony Lab) | `src/lib/turkish.ts` |
 | FSRS-inspired spaced repetition | `src/lib/fsrs.ts` |
@@ -32,7 +32,7 @@ Requires Node 20+ (tests use Node's built-in TypeScript stripping, Node 22.6+).
 | State (zustand + localStorage), achievements, XP, streaks | `src/lib/store.ts` |
 | UI strings (en/ar/tr, type-checked to match) | `src/i18n/*` |
 
-Progression: lessons unlock in order; a unit's checkpoint (70%) unlocks the next destination; all checkpoints unlock the A1 final (80%). The placement test credits units in order when each unit's items reach 75%. A lesson counts as complete at ≥60% first-try accuracy.
+Progression: lessons unlock in order; a unit's checkpoint (70%) unlocks the next destination; all of a level's checkpoints unlock its final (80%), and passing a final opens the next level. The placement test (up to 59 items, A1–C2) credits units in order when each unit's items reach 75%, and stops as soon as a unit falls below that. A lesson counts as complete at ≥60% first-try accuracy.
 
 ## Honest limitations / future integrations
 
@@ -40,5 +40,5 @@ Progression: lessons unlock in order; a unit's checkpoint (70%) unlocks the next
 - **Audio** uses the browser's speech synthesis (tr-TR voice). If the device has no Turkish voice, the app says so. Recorded native audio or a cloud TTS service would be a future upgrade.
 - **Pronunciation**: the app records you and plays it back for comparison. If the browser supports speech recognition, it also compares the transcript with the target text. That only shows whether the words were recognised; it is not a pronunciation score.
 - **Writing** auto-checks only look for the target structures. A model answer is shown alongside.
-- The placement test and A1 final reuse items from the checkpoints; a larger item bank is planned.
-- A2–C2 appear only as a roadmap labelled "in development".
+- The placement test and final exams reuse items from the checkpoints; a larger item bank is planned.
+- Level badges are a personal record, not an official qualification (see the TYS / TÖMER note in the oral-exam scenario).

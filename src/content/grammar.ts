@@ -1,6 +1,10 @@
 import { L } from "./builders";
 import { LESSON_BY_ID } from "./curriculum";
 import { TESTS } from "./tests";
+import { grammarB1 } from "./grammar-b1";
+import { grammarB2 } from "./grammar-b2";
+import { grammarC1 } from "./grammar-c1";
+import { grammarC2 } from "./grammar-c2";
 import type { CEFR, Exercise, GrammarTag, GrammarTopic, L10n, TeachStep } from "./types";
 
 /** Pull teaching sections out of a lesson by (English) title prefix — single source of truth. */
@@ -558,6 +562,10 @@ export const GRAMMAR: GrammarTopic[] = [
     lessons: ["a2-memories"],
     vocab: ["eskiden", "mutlu", "yorgun"],
   }),
+  ...grammarB1({ topic, sections }),
+  ...grammarB2({ topic, sections }),
+  ...grammarC1({ topic, sections }),
+  ...grammarC2({ topic, sections }),
 ];
 
 export const GRAMMAR_BY_ID: Record<string, GrammarTopic> = Object.fromEntries(GRAMMAR.map((g) => [g.id, g]));
@@ -574,7 +582,15 @@ export const TAG_LABEL: Record<GrammarTag, L10n> = Object.fromEntries(
     "question-particle": 1, "word-order": 1, "var-yok": 1, plural: 1, locative: 1, "present-continuous": 1, negation: 1,
     possessive: 1, genitive: 1, time: 1, aorist: 1, accusative: 1, want: 1, comparison: 1, dative: 1, ablative: 1, imperative: 1,
     position: 1, future: 1, past: 1, ability: 1, "past-to-be": 1,
-  }) as GrammarTag[]).map((tag) => [tag, (GRAMMAR_BY_TAG[tag] ?? GRAMMAR[0]).title]),
+    "reported-past": 1, "past-continuous": 1, evidential: 1, necessity: 1, conditional: 1, wish: 1, "reason-purpose": 1,
+    "relative-an": 1, "relative-dik": 1, "noun-clause": 1, "reported-speech": 1, converbs: 1,
+    passive: 1, causative: 1, "formal-register": 1, concession: 1, "cause-effect": 1, connectors: 1, "unreal-conditional": 1,
+    pluperfect: 1, inference: 1, derivation: 1, "reflexive-reciprocal": 1, "time-clauses": 1,
+    idioms: 1, proverbs: 1, ki: 1, academic: 1, "describing-data": 1, nominalization: 1, business: 1, emphasis: 1, modality: 1,
+    "literary-narrative": 1, register: 1, essay: 1,
+    "ottoman-loans": 1, "false-friends": 1, "legal-language": 1, humour: 1, colloquial: 1, pragmatics: 1, dialects: 1,
+    "advanced-morphology": 1, "media-rhetoric": 1, poetry: 1, stylistics: 1, capstone: 1,
+  } satisfies Record<GrammarTag, 1>) as GrammarTag[]).map((tag) => [tag, (GRAMMAR_BY_TAG[tag] ?? GRAMMAR[0]).title]),
 ) as Record<GrammarTag, L10n>;
 TAG_LABEL.negation = L("Negation (değil, -mI-)", "النفي (değil، ‎-mI-)", "Olumsuzluk");
 TAG_LABEL.pronunciation = L("Pronunciation", "النطق", "Telaffuz");

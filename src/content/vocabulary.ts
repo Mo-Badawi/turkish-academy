@@ -1,5 +1,9 @@
 import type { L10n, TopicId, VocabItem } from "./types";
 import { v } from "./vocab-helpers";
+import { VOCAB_B1 } from "./vocabulary-b1";
+import { VOCAB_B2 } from "./vocabulary-b2";
+import { VOCAB_C1 } from "./vocabulary-c1";
+import { VOCAB_C2 } from "./vocabulary-c2";
 import { VOCAB_A2 } from "./vocabulary-a2";
 
 const informal: L10n = {
@@ -249,6 +253,10 @@ export const VOCAB: VocabItem[] = [
   v("yok", "yok", "there isn't / doesn't exist", "لا يوجد", "✖️", "questions", "phrase", ["Ekmek yok.", "There's no bread.", "لا يوجد خبز."]),
   v("degil", "değil", "not (negates nouns & adjectives)", "ليس", "🚫", "questions", "phrase", ["Ben doktor değilim.", "I'm not a doctor.", "أنا لست طبيبًا."]),
   ...VOCAB_A2,
+  ...VOCAB_B1,
+  ...VOCAB_B2,
+  ...VOCAB_C1,
+  ...VOCAB_C2,
 ];
 
 export const VOCAB_BY_ID: Record<string, VocabItem> = Object.fromEntries(VOCAB.map((w) => [w.id, w]));
@@ -278,4 +286,16 @@ export const TOPICS: { id: TopicId; emoji: string; title: L10n }[] = [
   { id: "colors", emoji: "🎨", title: { en: "Colours", ar: "الألوان", tr: "Renkler" } },
   { id: "leisure", emoji: "⚽", title: { en: "Free time & habits", ar: "وقت الفراغ والعادات", tr: "Boş zaman ve alışkanlıklar" } },
   { id: "feelings", emoji: "😊", title: { en: "Feelings & reactions", ar: "المشاعر وردود الفعل", tr: "Duygular ve tepkiler" } },
+  { id: "stories", emoji: "📖", title: { en: "Stories & events", ar: "الحكايات والأحداث", tr: "Hikâyeler ve olaylar" } },
+  { id: "society", emoji: "🗣️", title: { en: "Opinions & communication", ar: "الآراء والتواصل", tr: "Görüş ve iletişim" } },
+  { id: "work", emoji: "💼", title: { en: "Work & study", ar: "العمل والدراسة", tr: "İş ve eğitim" } },
+  { id: "health", emoji: "🩺", title: { en: "Health & the body", ar: "الصحة والجسم", tr: "Sağlık ve vücut" } },
+  { id: "nature", emoji: "🌿", title: { en: "Nature & environment", ar: "الطبيعة والبيئة", tr: "Doğa ve çevre" } },
+  { id: "media", emoji: "📺", title: { en: "News & media", ar: "الأخبار والإعلام", tr: "Haber ve medya" } },
+  { id: "science", emoji: "🔬", title: { en: "Science & technology", ar: "العلوم والتقنية", tr: "Bilim ve teknoloji" } },
+  { id: "academic", emoji: "🎓", title: { en: "Academic Turkish", ar: "التركية الأكاديمية", tr: "Akademik Türkçe" } },
+  { id: "business", emoji: "📈", title: { en: "Business & economy", ar: "الأعمال والاقتصاد", tr: "İş dünyası ve ekonomi" } },
+  { id: "idioms", emoji: "🦉", title: { en: "Idioms & proverbs", ar: "التعابير والأمثال", tr: "Deyimler ve atasözleri" } },
+  { id: "arts", emoji: "🎭", title: { en: "Literature & the arts", ar: "الأدب والفنون", tr: "Edebiyat ve sanat" } },
+  { id: "heritage", emoji: "🏛️", title: { en: "Language heritage", ar: "التراث اللغوي", tr: "Dil mirası" } },
 ];

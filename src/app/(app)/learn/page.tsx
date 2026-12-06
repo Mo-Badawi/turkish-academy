@@ -204,6 +204,7 @@ export default function LearnPage() {
           );
         })}
 
+        {ROADMAP.length > 0 && (
         <section>
           <h2 className="h-display text-2xl">{t("learn.roadmapTitle")}</h2>
           <p className="mb-4 mt-1 text-sm text-muted">{t("learn.roadmapNote")}</p>
@@ -227,6 +228,7 @@ export default function LearnPage() {
             ))}
           </div>
         </section>
+        )}
       </div>
     </div>
   );

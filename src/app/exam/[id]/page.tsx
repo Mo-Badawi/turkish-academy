@@ -42,6 +42,15 @@ function buildExercises(test: Test, d: UserData): Exercise[] {
   return [];
 }
 
+/** Adaptive placement: stop as soon as a unit has been fully answered below the threshold — later units could not be credited anyway. */
+function placementShouldStop(firstTry: Record<string, boolean>): boolean {
+  return UNITS.some((u) => {
+    const ids = Object.keys(PLACEMENT_UNIT).filter((e) => PLACEMENT_UNIT[e] === u.id);
+    if (!ids.length || !ids.every((e) => e in firstTry)) return false;
+    return ids.filter((e) => firstTry[e]).length / ids.length < PLACEMENT_UNIT_PASS;
+  });
+}
+
 interface Outcome {
   r: PlayerResult;
   score: number;
@@ -156,7 +165,7 @@ export default function ExamPage() {
                 <p className="font-semibold">{t("tests.placementNone")}</p>
               )}
               <div className="mt-4 space-y-2">
-                {UNITS.map((u) => {
+                {UNITS.filter((u) => r.exercises.some((e) => PLACEMENT_UNIT[e.id] === u.id && e.id in r.firstTry)).map((u) => {
                   const items = r.exercises.filter((e) => PLACEMENT_UNIT[e.id] === u.id);
                   const acc = items.length ? items.filter((e) => r.firstTry[e.id]).length / items.length : 0;
                   return (
@@ -209,7 +218,7 @@ export default function ExamPage() {
   }
 
   if (exercises) {
-    return <Player key={id} steps={exercises.map((ex) => ({ kind: "exercise", ex }))} mode="test" source={test.id} title={loc(test.title)} onExit={() => (setExercises(null), router.push(exitTo))} onFinish={onFinish} />;
+    return <Player key={id} steps={exercises.map((ex) => ({ kind: "exercise", ex }))} mode="test" source={test.id} title={loc(test.title)} onExit={() => (setExercises(null), router.push(exitTo))} onFinish={onFinish} shouldStop={test.kind === "placement" ? placementShouldStop : undefined} />;
   }
 
   const reason = lockReason(test, user);

@@ -52,7 +52,8 @@ export default function WritingPage() {
 
   function submit() {
     setError(null);
-    if (words < 15) return setError(t("tests.writingTooShort"));
+    const minWords = task!.minWords ?? 15;
+    if (words < minWords) return setError(t("tests.writingTooShort", { n: num(minWords) }));
     const res = task!.checks.map((c) => runCheck(c, text));
     setChecked(res);
     const score = res.filter(Boolean).length;

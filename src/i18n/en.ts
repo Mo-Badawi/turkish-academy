@@ -19,7 +19,7 @@ export const en = {
   landing: {
     eyebrow: "Turkish from A0 · Arabic · English · Turkish interface",
     title: "Speak Turkish with confidence — one journey at a time.",
-    subtitle: "Real lessons, native-language explanations, interactive grammar, audio on every word and a learning path that travels from Istanbul to the Aegean.",
+    subtitle: "Real lessons, native-language explanations, interactive grammar, audio on every word and a learning path from A0 to C2 that travels through 24 places across Türkiye.",
     ctaStart: "Start learning — free",
     ctaLogin: "I already have an account",
     demoTitle: "See agglutination happen",
@@ -34,7 +34,7 @@ export const en = {
     pathTitle: "Your journey through Türkiye",
     pathSubtitle: "Each destination is a unit. Pass its checkpoint to travel on.",
     honestTitle: "What’s available today",
-    honestBody: "Levels A1 and A2 are complete: 22 full lessons, 8 checkpoints, 2 final exams, 11 real-life scenarios, a grammar academy and a vocabulary academy. B1 to C2 are being written to the same standard and are shown on the roadmap as in development.",
+    honestBody: "All six levels, A1 to C2, are complete: 70 full lessons in 24 units, 24 checkpoints, 6 final exams, reading tests, 23 real-life scenarios, writing tasks, 75 grammar topics and 862 words with audio. Speech uses your device’s voices, and level badges are a personal record, not an official qualification.",
     footer: "Turkish Academy · Built for curious learners",
   },
   auth: {
@@ -63,7 +63,7 @@ export const en = {
   dashboard: {
     morning: "Good morning", afternoon: "Good afternoon", evening: "Good evening",
     subtitle: "Here’s your Turkish today.", currentLevel: "Current level", overall: "{level} progress", continueLearning: "Continue learning",
-    nextLesson: "Next lesson", nextCheckpoint: "Next: checkpoint", nextFinal: "You’re ready for the {level} final exam", allDone: "{level} complete — tebrikler! Keep your memory fresh with reviews. The next level is in development.",
+    nextLesson: "Next lesson", nextCheckpoint: "Next: checkpoint", nextFinal: "You’re ready for the {level} final exam", allDone: "{level} complete — tebrikler! Keep your memory fresh with reviews.",
     dailyGoal: "Daily goal", goalReached: "Goal reached — harika!", streak: "Day streak", streakDays: "{n} days", studyTime: "Study time",
     vocabLearned: "Words learned", lessonsDone: "Lessons completed", achievements: "Achievements", weeklyActivity: "This week",
     recommended: "Recommended for you", dueCards: "{n} words are due for review", dueCardsBody: "Reviewing now keeps them in long-term memory.",
@@ -76,7 +76,7 @@ export const en = {
     title: "Your learning path", subtitle: "Travel across Türkiye. Each destination is a unit — pass its checkpoint to unlock the next.",
     unit: "Unit {n}", checkpoint: "Checkpoint", checkpointHint: "Complete all lessons to unlock", lessonsCount: "{n} lessons",
     finalExam: "A1 Final Examination", finalExamLevel: "{level} Final Examination", finalHint: "Pass all four checkpoints to unlock", levelLabel: "Level {level}", levelLocked: "Pass the {level} final exam (or the placement test) to open this level.", prevLessonFirst: "Finish the previous lesson first.", unlockHint: "Pass the {name} checkpoint to travel here",
-    credited: "Unlocked by placement test", roadmapTitle: "The road ahead: A2 → C2",
+    credited: "Unlocked by placement test", roadmapTitle: "The road ahead",
     roadmapNote: "These levels are in development and not available yet. They will follow the same structure: lessons, checkpoints and a final exam.",
     inDevelopment: "In development", start: "Start", review: "Review", best: "Best {pct}%",
   },
@@ -146,7 +146,7 @@ export const en = {
     cards: "cards",
   },
   grammar: {
-    title: "Grammar Academy", subtitle: "Every A1–A2 rule with visuals, examples, common mistakes and practice.", search: "Search grammar…",
+    title: "Grammar Academy", subtitle: "Every A1–C2 rule with visuals, examples, common mistakes and practice.", search: "Search grammar…",
     rules: "Key rules", mistakes: "Common mistakes", practise: "Practise this topic", relatedLessons: "Taught in", relatedVocab: "Related words",
     wrong: "Wrong", right: "Right", practiceDone: "Practice complete",
     labTitle: "Word-Building Lab", labBody: "Type any Turkish word and choose a suffix or tense. The lab applies the rules and explains every step.",
@@ -212,7 +212,7 @@ export const en = {
     noReport: "Complete some lessons or tests to see your report.", recommended: "Recommended next",
     writingPrompt: "Task", writingChecks: "Automatic checks", writingModel: "Model answer", writingSubmit: "Check my writing",
     writingNote: "Automatic checks look for the target structures only. They don’t correct every error — compare with the model answer and, if you can, ask a teacher or native speaker.",
-    writingSaved: "Saved. {a}/{b} checks met.", words: "{n} words", writingTooShort: "Write at least 15 words.",
+    writingSaved: "Saved. {a}/{b} checks met.", words: "{n} words", writingTooShort: "Write at least {n} words.",
     noAnswer: "(no answer)",
   },
   skills: { vocabulary: "Vocabulary", grammar: "Grammar", listening: "Listening", reading: "Reading", writing: "Writing", speaking: "Speaking" },

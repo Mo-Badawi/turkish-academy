@@ -43,6 +43,7 @@ export function Player({
   title,
   onExit,
   onFinish,
+  shouldStop,
 }: {
   steps: Step[];
   mode: "lesson" | "practice" | "test";
@@ -51,6 +52,8 @@ export function Player({
   title?: string;
   onExit: () => void;
   onFinish: (r: PlayerResult) => void;
+  /** Test mode only: checked after each answer; returning true ends the test early (adaptive placement). */
+  shouldStop?: (firstTry: Record<string, boolean>) => boolean;
 }) {
   const { t } = useT();
   const user = useUser();
@@ -102,7 +105,13 @@ export function Player({
       given.current[ex.id] = inf?.given ?? "";
       recordAnswer(ex, correct, source);
     }
-    if (mode === "test") return advance();
+    if (mode === "test") {
+      if (shouldStop?.(firstTry.current)) {
+        stopSpeaking();
+        return finish();
+      }
+      return advance();
+    }
     if (user?.settings.sfx) chime(correct ? "good" : "bad");
     setInfo(inf);
     setStatus(correct ? "correct" : "wrong");

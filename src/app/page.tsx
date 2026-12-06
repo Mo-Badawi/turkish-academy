@@ -7,7 +7,7 @@ import { useState } from "react";
 import { useHydrated } from "@/components/Providers";
 import { Scene } from "@/components/illustrations/Scenes";
 import { AudioButton, LanguageSwitcher, Logo, ThemeToggle, Tr } from "@/components/ui/primitives";
-import { ROADMAP, UNITS } from "@/content/curriculum";
+import { LEVEL_INFO, ROADMAP, UNITS } from "@/content/curriculum";
 import { useT } from "@/i18n";
 import { useUser } from "@/lib/store";
 
@@ -114,27 +114,29 @@ export default function Landing() {
         <div className="mx-auto max-w-6xl px-4">
           <h2 className="h-display text-3xl sm:text-4xl">{t("landing.pathTitle")}</h2>
           <p className="mb-8 mt-2 text-muted">{t("landing.pathSubtitle")}</p>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {UNITS.map((u, i) => (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {UNITS.filter((u) => u.order === 1).map((u) => (
               <div key={u.id} className="card overflow-hidden">
                 <Scene scene={u.scene} className="h-32" />
                 <div className="p-4">
                   <p className="text-xs font-bold uppercase tracking-wide text-brand">
-                    A1 · {t("learn.unit", { n: i + 1 })}
+                    {u.level} · {LEVEL_INFO[u.level] ? loc(LEVEL_INFO[u.level]!.title) : ""}
                   </p>
                   <h3 className="h-display text-xl">{loc(u.destination)}</h3>
-                  <p className="mt-1 text-sm text-muted">{loc(u.title)}</p>
+                  <p className="mt-1 text-sm text-muted">{LEVEL_INFO[u.level] ? loc(LEVEL_INFO[u.level]!.summary) : loc(u.title)}</p>
                 </div>
               </div>
             ))}
           </div>
-          <div className="mt-6 flex flex-wrap gap-2">
-            {ROADMAP.map((r) => (
-              <span key={r.level} className="chip">
-                {r.level} · {loc(r.title)} — {t("learn.inDevelopment")}
-              </span>
-            ))}
-          </div>
+          {ROADMAP.length > 0 && (
+            <div className="mt-6 flex flex-wrap gap-2">
+              {ROADMAP.map((r) => (
+                <span key={r.level} className="chip">
+                  {r.level} · {loc(r.title)} — {t("learn.inDevelopment")}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 

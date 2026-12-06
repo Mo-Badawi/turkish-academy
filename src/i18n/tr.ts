@@ -20,7 +20,7 @@ export const tr: Dict = {
   landing: {
     eyebrow: "Sıfırdan Türkçe · Arapça, İngilizce ve Türkçe arayüz",
     title: "Türkçeyi güvenle konuş — adım adım.",
-    subtitle: "Gerçek dersler, ana dilinde açıklamalar, etkileşimli dilbilgisi, her kelimede ses ve İstanbul'dan Ege'ye uzanan bir öğrenme yolu.",
+    subtitle: "Gerçek dersler, ana dilinde açıklamalar, etkileşimli dilbilgisi, her kelimede ses ve sıfırdan C2'ye, Türkiye'nin 24 durağından geçen bir öğrenme yolu.",
     ctaStart: "Ücretsiz başla",
     ctaLogin: "Zaten hesabım var",
     demoTitle: "Eklemeli yapıyı canlı gör",
@@ -35,7 +35,7 @@ export const tr: Dict = {
     pathTitle: "Türkiye'de yolculuğun",
     pathSubtitle: "Her durak bir ünite. Kontrol noktasını geç, yola devam et.",
     honestTitle: "Bugün neler hazır?",
-    honestBody: "A1 ve A2 seviyeleri eksiksiz: 22 tam ders, 8 kontrol noktası, 2 final sınavı, 11 gerçek hayat senaryosu, dilbilgisi ve kelime akademileri. B1–C2 aynı kaliteyle hazırlanıyor ve yol haritasında “geliştiriliyor” olarak gösteriliyor.",
+    honestBody: "A1’den C2’ye altı seviyenin hepsi eksiksiz: 24 ünitede 70 tam ders, 24 kontrol noktası, 6 final sınavı, okuma sınavları, 23 gerçek hayat senaryosu, yazma görevleri, 75 dilbilgisi konusu ve sesli 862 kelime. Seslendirme cihazının seslerini kullanır; seviye rozetleri kişisel bir kayıttır, resmî bir belge değildir.",
     footer: "Türkçe Akademisi · Meraklı öğrenciler için",
   },
   auth: {
@@ -64,7 +64,7 @@ export const tr: Dict = {
   dashboard: {
     morning: "", afternoon: "", evening: "",
     subtitle: "Bugünkü Türkçen.", currentLevel: "Şu anki seviye", overall: "{level} ilerlemesi", continueLearning: "Öğrenmeye devam et",
-    nextLesson: "Sıradaki ders", nextCheckpoint: "Sırada: kontrol noktası", nextFinal: "{level} final sınavına hazırsın", allDone: "{level} tamamlandı — tebrikler! Tekrarlarla hafızanı taze tut. Sonraki seviye hazırlanıyor.",
+    nextLesson: "Sıradaki ders", nextCheckpoint: "Sırada: kontrol noktası", nextFinal: "{level} final sınavına hazırsın", allDone: "{level} tamamlandı — tebrikler! Tekrarlarla hafızanı taze tut.",
     dailyGoal: "Günlük hedef", goalReached: "Hedefe ulaştın — harika!", streak: "Gün serisi", streakDays: "{n} gün", studyTime: "Çalışma süresi",
     vocabLearned: "Öğrenilen kelimeler", lessonsDone: "Tamamlanan dersler", achievements: "Başarılar", weeklyActivity: "Bu hafta",
     recommended: "Sana önerilenler", dueCards: "{n} kelimenin tekrar zamanı geldi", dueCardsBody: "Şimdi tekrar etmek onları uzun süreli hafızada tutar.",
@@ -77,7 +77,7 @@ export const tr: Dict = {
     title: "Öğrenme yolun", subtitle: "Türkiye'yi gez. Her durak bir ünite — kontrol noktasını geçerek sonrakini aç.",
     unit: "Ünite {n}", checkpoint: "Kontrol noktası", checkpointHint: "Açmak için bütün dersleri bitir", lessonsCount: "{n} ders",
     finalExam: "A1 Final Sınavı", finalExamLevel: "{level} Final Sınavı", finalHint: "Açmak için dört kontrol noktasını da geç", levelLabel: "{level} seviyesi", levelLocked: "Bu seviyeyi açmak için {level} final sınavını (ya da seviye belirleme sınavını) geç.", prevLessonFirst: "Önce bir önceki dersi bitir.", unlockHint: "Buraya gitmek için {name} kontrol noktasını geç",
-    credited: "Seviye sınavıyla açıldı", roadmapTitle: "Önümüzdeki yol: A2 → C2",
+    credited: "Seviye sınavıyla açıldı", roadmapTitle: "Önümüzdeki yol",
     roadmapNote: "Bu seviyeler geliştiriliyor ve henüz kullanılamıyor. Aynı yapıyı izleyecekler: dersler, kontrol noktaları ve final sınavı.",
     inDevelopment: "Geliştiriliyor", start: "Başla", review: "Tekrar et", best: "En iyi %{pct}",
   },
@@ -147,7 +147,7 @@ export const tr: Dict = {
     cards: "kart",
   },
   grammar: {
-    title: "Dilbilgisi Akademisi", subtitle: "Bütün A1–A2 kuralları görseller, örnekler, sık hatalar ve alıştırmalarla.", search: "Dilbilgisinde ara…",
+    title: "Dilbilgisi Akademisi", subtitle: "Bütün A1–C2 kuralları görseller, örnekler, sık hatalar ve alıştırmalarla.", search: "Dilbilgisinde ara…",
     rules: "Temel kurallar", mistakes: "Sık yapılan hatalar", practise: "Bu konuyu çalış", relatedLessons: "Geçtiği dersler", relatedVocab: "İlgili kelimeler",
     wrong: "Yanlış", right: "Doğru", practiceDone: "Alıştırma tamamlandı",
     labTitle: "Kelime Kurma Laboratuvarı", labBody: "Herhangi bir Türkçe kelime yaz ve bir ek seç. Laboratuvar düzenli kuralları uygular ve her adımı açıklar.",
@@ -213,7 +213,7 @@ export const tr: Dict = {
     noReport: "Raporunu görmek için birkaç ders veya sınav tamamla.", recommended: "Önerilen",
     writingPrompt: "Görev", writingChecks: "Otomatik kontroller", writingModel: "Örnek cevap", writingSubmit: "Yazımı kontrol et",
     writingNote: "Otomatik kontroller yalnızca hedef yapıları arar, her hatayı düzeltmez. Örnek cevapla karşılaştır ve mümkünse bir öğretmene veya anadili Türkçe olan birine göster.",
-    writingSaved: "Kaydedildi. {a}/{b} kontrol karşılandı.", words: "{n} kelime", writingTooShort: "En az 15 kelime yaz.",
+    writingSaved: "Kaydedildi. {a}/{b} kontrol karşılandı.", words: "{n} kelime", writingTooShort: "En az {n} kelime yaz.",
     noAnswer: "(cevap yok)",
   },
   skills: { vocabulary: "Kelime", grammar: "Dilbilgisi", listening: "Dinleme", reading: "Okuma", writing: "Yazma", speaking: "Konuşma" },
