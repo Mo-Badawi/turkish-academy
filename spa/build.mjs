@@ -1,0 +1,53 @@
+// Builds dist/turkish-academy.html: one file with all CSS and JS inlined.
+import { execSync } from "node:child_process";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import * as esbuild from "esbuild";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+mkdirSync(resolve(root, "dist"), { recursive: true });
+const tmpCss = resolve(root, "dist/.app.css");
+execSync(`npx tailwindcss -c tailwind.config.ts -i src/app/globals.css -o ${tmpCss} --minify`, { cwd: root, stdio: "inherit" });
+const css = readFileSync(tmpCss, "utf8").replaceAll('"Plus Jakarta Sans Variable"', '"Plus Jakarta Sans"').replaceAll('"Fraunces Variable"', '"Fraunces"');
+
+const out = await esbuild.build({
+  entryPoints: [resolve(root, "spa/main.tsx")],
+  bundle: true,
+  minify: true,
+  write: false,
+  format: "iife",
+  target: "es2020",
+  jsx: "automatic",
+  define: { "process.env.NODE_ENV": '"production"' },
+  alias: { "next/link": resolve(root, "spa/next-link.tsx"), "next/navigation": resolve(root, "spa/next-navigation.ts"), "@": resolve(root, "src") },
+  logLevel: "warning",
+  logOverride: { "unsupported-directive": "silent" },
+});
+const js = out.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
+
+const boot = `(function(){try{var s=JSON.parse(localStorage.getItem('turkish-academy-v1')||'{}').state||{};var p=s.prefs||{};var l=p.locale||'en';var t=p.theme||'system';var d=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);var e=document.documentElement;e.lang=l;e.dir=l==='ar'?'rtl':'ltr';e.dataset.theme=d?'dark':'light';}catch(_){}})();`;
+
+const html = `<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turkish Academy</title>
+<meta name="description" content="Learn Turkish from A1 with an Arabic, English or Turkish interface.">
+<meta name="theme-color" content="#faf6ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a101b" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400..800&display=swap" rel="stylesheet">
+<script>${boot}</script>
+<style>${css}</style>
+</head>
+<body class="min-h-dvh">
+<div id="root"></div>
+<script>${js}</script>
+</body>
+</html>
+`;
+writeFileSync(resolve(root, "dist/turkish-academy.html"), html);
+console.log(`dist/turkish-academy.html  ${(html.length / 1024).toFixed(0)} KB`);

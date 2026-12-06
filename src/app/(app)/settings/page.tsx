@@ -1,0 +1,241 @@
+"use client";
+
+import clsx from "clsx";
+import { Download, LogOut, Play, RotateCcw } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { PageHeader } from "@/components/ui/primitives";
+import { VoiceNotice } from "@/components/ui/VoiceNotice";
+import type { Locale, NativeLanguage } from "@/content/types";
+import { useT } from "@/i18n";
+import type { ThemePref } from "@/lib/model";
+import { speak, useTurkishVoices } from "@/lib/speech";
+import { useAccount, useStore, useUser } from "@/lib/store";
+
+function Row({ label, children, htmlFor }: { label: string; children: React.ReactNode; htmlFor?: string }) {
+  return (
+    <div className="flex flex-col gap-2 border-b border-line py-4 last:border-0 sm:flex-row sm:items-center sm:justify-between">
+      <label htmlFor={htmlFor} className="font-semibold">
+        {label}
+      </label>
+      <div className="sm:w-72">{children}</div>
+    </div>
+  );
+}
+
+function Segmented<T extends string | number>({ value, options, onChange }: { value: T; options: { v: T; label: string }[]; onChange: (v: T) => void }) {
+  return (
+    <div className="flex rounded-xl bg-surface-2 p-1">
+      {options.map((o) => (
+        <button key={String(o.v)} type="button" aria-pressed={value === o.v} onClick={() => onChange(o.v)} className={clsx("flex-1 rounded-lg px-2 py-1.5 text-sm font-semibold transition", value === o.v ? "bg-surface shadow-card" : "text-muted")}>
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export default function SettingsPage() {
+  const user = useUser()!;
+  const account = useAccount();
+  const router = useRouter();
+  const { t, date } = useT();
+  const prefs = useStore((s) => s.prefs);
+  const setLocale = useStore((s) => s.setLocale);
+  const setTheme = useStore((s) => s.setTheme);
+  const update = useStore((s) => s.update);
+  const resetProgress = useStore((s) => s.resetProgress);
+  const logout = useStore((s) => s.logout);
+  const pushToast = useStore((s) => s.pushToast);
+  const { voices, supported } = useTurkishVoices();
+  const [name, setName] = useState(user.profile.name);
+
+  function exportData() {
+    const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), app: "turkish-academy", version: 1, data: user }, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `turkish-academy-progress-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-6">
+      <PageHeader title={t("settings.title")} emoji="⚙️" />
+
+      <section className="card px-5">
+        <h2 className="h-display pt-5 text-xl">{t("settings.profile")}</h2>
+        <Row label={t("settings.name")} htmlFor="name">
+          <form
+            className="flex gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const n = name.trim();
+              if (!n) return;
+              update((d) => {
+                d.profile.name = n;
+              });
+              pushToast({ kind: "info", title: t("settings.saved"), emoji: "✅" });
+            }}
+          >
+            <input id="name" className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} />
+            <button type="submit" className="btn-soft shrink-0" disabled={!name.trim() || name.trim() === user.profile.name}>
+              {t("common.save")}
+            </button>
+          </form>
+        </Row>
+        <Row label={t("settings.native")}>
+          <Segmented<NativeLanguage>
+            value={user.profile.native}
+            options={[
+              { v: "ar", label: "العربية" },
+              { v: "en", label: "English" },
+              { v: "other", label: t("onboarding.nativeOther") },
+            ]}
+            onChange={(v) =>
+              update((d) => {
+                d.profile.native = v;
+              })
+            }
+          />
+        </Row>
+        <Row label={t("settings.uiLang")}>
+          <Segmented<Locale>
+            value={prefs.locale}
+            options={[
+              { v: "ar", label: "العربية" },
+              { v: "en", label: "English" },
+              { v: "tr", label: "Türkçe" },
+            ]}
+            onChange={setLocale}
+          />
+        </Row>
+        <Row label={t("settings.theme")}>
+          <Segmented<ThemePref>
+            value={prefs.theme}
+            options={[
+              { v: "light", label: t("theme.light") },
+              { v: "dark", label: t("theme.dark") },
+              { v: "system", label: t("theme.system") },
+            ]}
+            onChange={setTheme}
+          />
+        </Row>
+        <Row label={t("settings.goal")}>
+          <Segmented<number>
+            value={user.profile.dailyGoal}
+            options={[10, 20, 30, 50].map((v) => ({ v, label: String(v) }))}
+            onChange={(v) =>
+              update((d) => {
+                d.profile.dailyGoal = v;
+              })
+            }
+          />
+        </Row>
+        <p className="pb-4 text-xs text-muted">{t("settings.motion")}</p>
+      </section>
+
+      <section className="card px-5">
+        <h2 className="h-display pt-5 text-xl">{t("settings.audio")}</h2>
+        <div className="pt-3">
+          <VoiceNotice />
+        </div>
+        <Row label={`${t("settings.ttsRate")} (${user.settings.ttsRate.toFixed(2)}×)`} htmlFor="rate">
+          <input
+            id="rate"
+            type="range"
+            min={0.5}
+            max={1.2}
+            step={0.05}
+            value={user.settings.ttsRate}
+            onChange={(e) =>
+              update((d) => {
+                d.settings.ttsRate = Number(e.target.value);
+              })
+            }
+            className="w-full accent-[rgb(var(--brand))]"
+          />
+        </Row>
+        <Row label={t("settings.voice")} htmlFor="voice">
+          {supported && voices.length ? (
+            <select
+              id="voice"
+              className="input"
+              value={user.settings.voiceURI ?? ""}
+              onChange={(e) =>
+                update((d) => {
+                  d.settings.voiceURI = e.target.value || undefined;
+                })
+              }
+            >
+              <option value="">{t("settings.voiceAuto")}</option>
+              {voices.map((v) => (
+                <option key={v.voiceURI} value={v.voiceURI}>
+                  {v.name} ({v.lang})
+                </option>
+              ))}
+            </select>
+          ) : (
+            <p className="text-sm text-muted">{t("settings.noVoices")}</p>
+          )}
+        </Row>
+        <Row label={t("settings.test")}>
+          <button type="button" className="btn-soft w-full" onClick={() => speak("Merhaba! Türkçe öğreniyorum. Çok güzel!", { rate: user.settings.ttsRate, voiceURI: user.settings.voiceURI })}>
+            <Play size={16} /> Merhaba! Türkçe öğreniyorum.
+          </button>
+        </Row>
+        <Row label={t("settings.sfx")}>
+          <Segmented<"on" | "off">
+            value={user.settings.sfx ? "on" : "off"}
+            options={[
+              { v: "on", label: "✓" },
+              { v: "off", label: "✕" },
+            ]}
+            onChange={(v) =>
+              update((d) => {
+                d.settings.sfx = v === "on";
+              })
+            }
+          />
+        </Row>
+      </section>
+
+      <section className="card space-y-3 p-5">
+        <h2 className="h-display text-xl">{t("settings.account")}</h2>
+        <p className="text-sm">
+          <span className="font-semibold">{account?.guest ? t("settings.guestAccount") : t("settings.localAccount")}</span>
+          {account?.email && <span className="text-muted"> · {account.email}</span>}
+        </p>
+        <p className="text-sm text-muted">{t("settings.memberSince", { date: date(user.profile.startedAt) })}</p>
+        <p className="text-xs text-muted">{t("auth.localNote")}</p>
+        <div className="flex flex-wrap gap-2 pt-2">
+          <button type="button" className="btn-ghost" onClick={exportData}>
+            <Download size={16} /> {t("settings.export")}
+          </button>
+          <button
+            type="button"
+            className="btn-ghost text-bad"
+            onClick={() => {
+              if (!confirm(t("settings.resetConfirm"))) return;
+              resetProgress();
+              pushToast({ kind: "info", title: t("settings.resetDone"), emoji: "🧹" });
+            }}
+          >
+            <RotateCcw size={16} /> {t("settings.reset")}
+          </button>
+          <button
+            type="button"
+            className="btn-ghost"
+            onClick={() => {
+              logout();
+              router.replace("/");
+            }}
+          >
+            <LogOut size={16} /> {t("nav.logout")}
+          </button>
+        </div>
+      </section>
+    </div>
+  );
+}

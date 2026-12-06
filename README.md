@@ -1,0 +1,40 @@
+# Turkish Academy
+
+An interactive Turkish course (A1 complete; A2–C2 on the roadmap) with an Arabic (RTL), English or Turkish interface. Turkish is always the language being learned.
+
+## Run
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm run build && npm start
+npm run typecheck
+npm test           # curriculum integrity + morphology + FSRS + progression checks
+```
+
+Requires Node 20+ (tests use Node's built-in TypeScript stripping, Node 22.6+).
+
+## What's inside
+
+| Area | Where |
+|---|---|
+| Curriculum: 4 units, 10 lessons, checkpoints, final exam | `src/content/lessons/*`, `curriculum.ts`, `tests.ts` |
+| ~195 A1 words (emoji picture, AR/EN gloss, example, notes) | `src/content/vocabulary.ts` |
+| 14 grammar topics, 7 real-life scenarios, achievements | `grammar.ts`, `scenarios.ts`, `achievements.ts` |
+| Exercise engine (choice, listen, match, fill, arrange, translate, type/dictation, suffix building, dialogue, speak) | `src/components/exercises/*`, `components/lesson/Player.tsx` |
+| Vowel harmony / suffix engine (used by the Harmony Lab) | `src/lib/turkish.ts` |
+| FSRS-inspired spaced repetition | `src/lib/fsrs.ts` |
+| Assessment-gated progression, analytics | `src/lib/progress.ts` |
+| State (zustand + localStorage), achievements, XP, streaks | `src/lib/store.ts` |
+| UI strings (en/ar/tr, type-checked to match) | `src/i18n/*` |
+
+Progression: lessons unlock in order; a unit's checkpoint (70%) unlocks the next destination; all checkpoints unlock the A1 final (80%). The placement test credits units in order when each unit's items reach 75%. A lesson counts as complete at ≥60% first-try accuracy.
+
+## Honest limitations / future integrations
+
+- **Accounts & sync**: accounts are local to the browser (salted SHA-256 hashes in localStorage). Supabase sync is designed but not connected; see `supabase/schema.sql`. Implement an adapter in `src/lib/storage.ts`.
+- **Audio** uses the browser's speech synthesis (tr-TR voice). If the device has no Turkish voice, the app says so. Recorded native audio or a cloud TTS service would be a future upgrade.
+- **Pronunciation**: the app records you and plays it back for comparison. If the browser supports speech recognition, it also compares the transcript with the target text. That only shows whether the words were recognised; it is not a pronunciation score.
+- **Writing** auto-checks only look for the target structures. A model answer is shown alongside.
+- The placement test and A1 final reuse items from the checkpoints; a larger item bank is planned.
+- A2–C2 appear only as a roadmap labelled "in development".

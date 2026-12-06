@@ -1,0 +1,200 @@
+"use client";
+
+import { AnimatePresence, motion } from "framer-motion";
+import { X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { Exercise, L10n, Step } from "@/content/types";
+import { useT } from "@/i18n";
+import { chime, stopSpeaking } from "@/lib/speech";
+import { useStore, useUser } from "@/lib/store";
+import { ExerciseView, FeedbackPanel } from "../exercises/ExerciseView";
+import type { AnswerInfo, Status } from "../exercises/shared";
+import { ProgressBar } from "../ui/primitives";
+import { VoiceNotice } from "../ui/VoiceNotice";
+import { TeachView } from "./Teach";
+
+export interface PlayerResult {
+  firstTry: Record<string, boolean>;
+  given: Record<string, string>;
+  graded: number;
+  correct: number;
+  seconds: number;
+  exercises: Exercise[];
+}
+
+interface Item {
+  key: string;
+  step: Step;
+  recycled: number;
+}
+
+const MAX_RECYCLE = 2;
+
+/**
+ * Plays a sequence of teaching steps and exercises.
+ * - lesson/practice: instant feedback, "try again", wrong answers recycled to the end
+ * - test: no feedback until the end (results page reviews every answer)
+ */
+export function Player({
+  steps,
+  mode,
+  source,
+  objectives,
+  title,
+  onExit,
+  onFinish,
+}: {
+  steps: Step[];
+  mode: "lesson" | "practice" | "test";
+  source: string;
+  objectives?: L10n[];
+  title?: string;
+  onExit: () => void;
+  onFinish: (r: PlayerResult) => void;
+}) {
+  const { t } = useT();
+  const user = useUser();
+  const recordAnswer = useStore((s) => s.recordAnswer);
+  const addStudyTime = useStore((s) => s.addStudyTime);
+
+  const [queue, setQueue] = useState<Item[]>(() => steps.filter((s) => mode !== "test" || s.kind === "exercise").map((s, i) => ({ key: `s${i}`, step: s, recycled: 0 })));
+  const [idx, setIdx] = useState(0);
+  const [status, setStatus] = useState<Status>("idle");
+  const [info, setInfo] = useState<AnswerInfo | undefined>();
+  const [attempt, setAttempt] = useState(0);
+  const firstTry = useRef<Record<string, boolean>>({});
+  const given = useRef<Record<string, string>>({});
+  const started = useRef(Date.now());
+  const finished = useRef(false);
+
+  const item = queue[idx];
+  const reveal = mode !== "test";
+  const total = queue.length;
+
+  const elapsed = () => Math.round((Date.now() - started.current) / 1000);
+
+  const finish = useCallback(() => {
+    if (finished.current) return;
+    finished.current = true;
+    const seconds = elapsed();
+    addStudyTime(seconds);
+    const exercises = steps.flatMap((s) => (s.kind === "exercise" && s.ex.kind !== "speak" ? [s.ex] : []));
+    const graded = exercises.filter((e) => e.id in firstTry.current).length;
+    const correct = exercises.filter((e) => firstTry.current[e.id]).length;
+    onFinish({ firstTry: firstTry.current, given: given.current, graded, correct, seconds, exercises });
+  }, [steps, onFinish, addStudyTime]);
+
+  const advance = useCallback(() => {
+    stopSpeaking();
+    setStatus("idle");
+    setInfo(undefined);
+    setAttempt(0);
+    if (idx + 1 >= queue.length) finish();
+    else setIdx((i) => i + 1);
+  }, [idx, queue.length, finish]);
+
+  function handleAnswer(correct: boolean, inf?: AnswerInfo) {
+    if (!item || item.step.kind !== "exercise") return;
+    const ex = item.step.ex;
+    if (inf?.ungraded) return advance();
+    if (!(ex.id in firstTry.current)) {
+      firstTry.current[ex.id] = correct;
+      given.current[ex.id] = inf?.given ?? "";
+      recordAnswer(ex, correct, source);
+    }
+    if (mode === "test") return advance();
+    if (user?.settings.sfx) chime(correct ? "good" : "bad");
+    setInfo(inf);
+    setStatus(correct ? "correct" : "wrong");
+  }
+
+  function continueAfterFeedback() {
+    if (status === "wrong" && item.recycled < MAX_RECYCLE && mode !== "test") {
+      setQueue((q) => [...q, { ...item, key: `${item.key}r`, recycled: item.recycled + 1 }]);
+    }
+    advance();
+  }
+
+  function retry() {
+    setStatus("idle");
+    setInfo(undefined);
+    setAttempt((a) => a + 1);
+  }
+
+  function exit() {
+    if (!confirm(t("lesson.quitConfirm"))) return;
+    stopSpeaking();
+    finished.current = true;
+    addStudyTime(elapsed());
+    onExit();
+  }
+
+  // Count study time even when the learner navigates away mid-lesson.
+  const addTimeRef = useRef(addStudyTime);
+  addTimeRef.current = addStudyTime;
+  useEffect(
+    () => () => {
+      stopSpeaking();
+      if (!finished.current) {
+        finished.current = true;
+        addTimeRef.current(Math.round((Date.now() - started.current) / 1000));
+      }
+    },
+    [],
+  );
+
+  // Enter = continue on teaching steps.
+  useEffect(() => {
+    if (!item || item.step.kind === "exercise") return;
+    const onKey = (e: KeyboardEvent) => e.key === "Enter" && advance();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [item, advance]);
+
+  if (!item) return null;
+  const isEx = item.step.kind === "exercise";
+  const exNumber = queue.slice(0, idx + 1).filter((q) => q.step.kind === "exercise").length;
+  const exTotal = queue.filter((q) => q.step.kind === "exercise").length;
+
+  return (
+    <div className="min-h-dvh bg-bg pb-44">
+      <header className="sticky top-0 z-30 border-b border-line/60 bg-bg/90 backdrop-blur">
+        <div className="mx-auto flex max-w-3xl items-center gap-4 px-4 py-3">
+          <button type="button" onClick={exit} className="grid h-10 w-10 place-items-center rounded-xl text-muted transition hover:bg-surface-2" aria-label={t("lesson.quit")}>
+            <X size={22} />
+          </button>
+          <ProgressBar value={(idx + (status !== "idle" ? 1 : 0)) / total} className="h-3" tone="good" />
+          <span className="shrink-0 text-sm font-semibold tabular-nums text-muted">{mode === "test" ? t("tests.question", { a: exNumber, b: exTotal }) : `${idx + 1}/${total}`}</span>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-3xl px-4 pt-6">
+        {title && <h1 className="sr-only">{title}</h1>}
+        <VoiceNotice compact />
+        <AnimatePresence mode="wait">
+          <motion.div key={`${item.key}-${attempt}`} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.22 }}>
+            {item.recycled > 0 && isEx && status === "idle" && <p className="mb-3 inline-flex rounded-full bg-gold-soft px-3 py-1 text-xs font-bold text-gold-ink">↻ {t("ex.recycled")}</p>}
+            {item.step.kind === "exercise" ? (
+              <div data-ex={item.step.ex.id} data-kind={item.step.ex.kind}>
+                <ExerciseView ex={item.step.ex} status={status} onAnswer={handleAnswer} reveal={reveal} />
+              </div>
+            ) : (
+              <>
+                <TeachView step={item.step} objectives={item.step.kind === "intro" ? objectives : undefined} />
+                <div className="mt-8 flex justify-end">
+                  <button type="button" className="btn-primary w-full px-10 sm:w-auto" onClick={advance}>
+                    {idx === 0 && item.step.kind === "intro" ? t("lesson.letsGo") : t("common.continue")}
+                  </button>
+                </div>
+              </>
+            )}
+          </motion.div>
+        </AnimatePresence>
+      </main>
+
+      {isEx && status !== "idle" && item.step.kind === "exercise" && (
+        <FeedbackPanel ex={item.step.ex} correct={status === "correct"} info={info} onContinue={continueAfterFeedback} onRetry={status === "wrong" ? retry : undefined} />
+      )}
+    </div>
+  );
+}
