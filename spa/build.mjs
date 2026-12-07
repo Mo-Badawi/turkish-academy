@@ -19,7 +19,11 @@ const out = await esbuild.build({
   format: "iife",
   target: "es2020",
   jsx: "automatic",
-  define: { "process.env.NODE_ENV": '"production"' },
+  define: {
+    "process.env.NODE_ENV": '"production"',
+    "process.env.NEXT_PUBLIC_SUPABASE_URL": JSON.stringify(process.env.NEXT_PUBLIC_SUPABASE_URL || ""),
+    "process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY": JSON.stringify(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""),
+  },
   alias: { "next/link": resolve(root, "spa/next-link.tsx"), "next/navigation": resolve(root, "spa/next-navigation.ts"), "@": resolve(root, "src") },
   logLevel: "warning",
   logOverride: { "unsupported-directive": "silent" },
@@ -34,7 +38,7 @@ const html = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Turkish Academy</title>
-<meta name="description" content="Learn Turkish from A1 with an Arabic, English or Turkish interface.">
+<meta name="description" content="Learn Turkish from A0 to C2 with an Arabic, English or Turkish interface.">
 <meta name="theme-color" content="#faf6ee" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a101b" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">

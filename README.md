@@ -34,9 +34,30 @@ Requires Node 20+ (tests use Node's built-in TypeScript stripping, Node 22.6+).
 
 Progression: lessons unlock in order; a unit's checkpoint (70%) unlocks the next destination; all of a level's checkpoints unlock its final (80%), and passing a final opens the next level. The placement test (up to 59 items, A1–C2) credits units in order when each unit's items reach 75%, and stops as soon as a unit falls below that. A lesson counts as complete at ≥60% first-try accuracy.
 
+## Accounts and cloud sync (Supabase)
+
+Without configuration, accounts live only in the browser (salted SHA-256 hashes in localStorage). With a Supabase project connected:
+
+- sign-up with email confirmation, log in, forgot/reset password, delete account (Settings);
+- progress is one JSON document per learner in `learner_state`, uploaded 1.5 s after each change, when the tab is hidden and when the connection returns; downloaded at start-up and when the tab becomes visible. If two devices changed things, the most recent copy wins;
+- the app always works from its local copy, so lessons keep working offline;
+- progress of a guest who creates an account, and of an account made on the device before sync existed, moves into the cloud account;
+- row-level security: a signed-in user can read and write only their own rows; the public key alone reads nothing.
+
+Setup:
+
+1. Create a project at supabase.com.
+2. SQL Editor → paste `supabase/schema.sql` → Run (safe to run again).
+3. Authentication → URL Configuration: set **Site URL** to the site (e.g. `https://<user>.github.io/turkish-academy/`) and add the same URL followed by `**` to **Redirect URLs**.
+4. Put the Project URL and the **anon / publishable** key in `src/lib/cloud-config.ts` (both are public by design). Never use the `service_role` / secret key in the app.
+5. Rebuild (`npm run build:single`, copy `dist/turkish-academy.html` to `index.html`).
+
+Supabase's built-in email sender is for testing only and allows very few emails per hour. Before real users sign up, add your own SMTP provider (Authentication → Emails → SMTP settings), or confirmation and reset emails will stop arriving.
+
+End-to-end tests for this flow were run against a local Supabase (`supabase start`): sign-up and confirmation, second device, offline and reconnect, password reset, guest and local-account migration, account deletion and the security rules.
+
 ## Honest limitations / future integrations
 
-- **Accounts & sync**: accounts are local to the browser (salted SHA-256 hashes in localStorage). Supabase sync is designed but not connected; see `supabase/schema.sql`. Implement an adapter in `src/lib/storage.ts`.
 - **Audio** uses the browser's speech synthesis (tr-TR voice). If the device has no Turkish voice, the app says so. Recorded native audio or a cloud TTS service would be a future upgrade.
 - **Pronunciation**: the app records you and plays it back for comparison. If the browser supports speech recognition, it also compares the transcript with the target text. That only shows whether the words were recognised; it is not a pronunciation score.
 - **Writing** auto-checks only look for the target structures. A model answer is shown alongside.

@@ -1,47 +1,66 @@
--- Turkish Academy — planned Supabase schema (NOT yet connected).
--- Today all data lives in the browser (src/lib/storage.ts). To enable cloud sync,
--- create these tables, enable Supabase Auth, and implement a storage adapter that
--- reads/writes `learner_state.data` (same shape as `UserData` in src/lib/model.ts).
+-- Turkish Academy — Supabase schema.
+-- Run once in the Supabase dashboard: SQL Editor → New query → paste → Run.
+-- Safe to run again (idempotent).
+--
+-- Model: Supabase Auth holds the accounts (email + password). Each learner's
+-- progress is one JSON document in `learner_state` (same shape as `UserData`
+-- in src/lib/model.ts). Row-level security lets a signed-in user read and write
+-- only their own rows; the public anon key cannot see anyone else's data.
 
-create table if not exists profiles (
+-- 1. Profiles: display name, filled automatically at sign-up.
+create table if not exists public.profiles (
   id uuid primary key references auth.users on delete cascade,
-  display_name text not null,
-  native_language text check (native_language in ('ar','en','other')) default 'other',
-  ui_locale text check (ui_locale in ('ar','en','tr')) default 'en',
-  theme text check (theme in ('light','dark','system')) default 'system',
-  created_at timestamptz default now()
+  display_name text not null default '',
+  created_at timestamptz not null default now()
 );
 
--- Whole learner document (progress, SRS cards, stats). Simple and versioned.
-create table if not exists learner_state (
+-- 2. Progress: one document per learner (capped at ~1 MB to prevent abuse).
+create table if not exists public.learner_state (
   user_id uuid primary key references auth.users on delete cascade,
   data jsonb not null,
   schema_version int not null default 1,
-  updated_at timestamptz default now()
+  updated_at timestamptz not null default now(),
+  constraint learner_state_size check (pg_column_size(data) < 1000000)
 );
 
--- Optional normalised tables for analytics / teacher dashboards later.
-create table if not exists review_log (
-  id bigserial primary key,
-  user_id uuid references auth.users on delete cascade,
-  vocab_id text not null,
-  grade smallint check (grade between 1 and 4),
-  reviewed_at timestamptz default now()
-);
-create table if not exists test_results (
-  id bigserial primary key,
-  user_id uuid references auth.users on delete cascade,
-  test_id text not null,
-  score real not null,
-  passed boolean not null,
-  taken_at timestamptz default now()
-);
+alter table public.profiles enable row level security;
+alter table public.learner_state enable row level security;
 
-alter table profiles enable row level security;
-alter table learner_state enable row level security;
-alter table review_log enable row level security;
-alter table test_results enable row level security;
-create policy "own profile" on profiles for all using (auth.uid() = id) with check (auth.uid() = id);
-create policy "own state" on learner_state for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
-create policy "own reviews" on review_log for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
-create policy "own results" on test_results for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+drop policy if exists "own profile" on public.profiles;
+create policy "own profile" on public.profiles for all to authenticated
+  using ((select auth.uid()) = id) with check ((select auth.uid()) = id);
+
+drop policy if exists "own state" on public.learner_state;
+create policy "own state" on public.learner_state for all to authenticated
+  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+
+-- Create the profile row when someone signs up.
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  insert into public.profiles (id, display_name)
+  values (new.id, left(coalesce(new.raw_user_meta_data ->> 'name', ''), 80))
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- "Delete my account" in Settings: removes the auth user; profile and progress
+-- are deleted with it (on delete cascade). A user can only delete themselves.
+create or replace function public.delete_my_account() returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null then
+    raise exception 'not signed in';
+  end if;
+  delete from auth.users where id = auth.uid();
+end;
+$$;
+
+revoke all on function public.delete_my_account() from public, anon;
+grant execute on function public.delete_my_account() to authenticated;
+revoke all on function public.handle_new_user() from public, anon, authenticated;

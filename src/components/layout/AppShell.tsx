@@ -120,8 +120,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <nav className="flex flex-1 flex-col gap-1 overflow-y-auto">{NAV.map((n) => link(n))}</nav>
         <button
           type="button"
-          onClick={() => {
-            logout();
+          onClick={async () => {
+            await logout();
             router.push("/");
           }}
           className="mt-3 rounded-xl px-3 py-2 text-start text-sm font-semibold text-muted hover:bg-surface-2"
@@ -187,8 +187,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <nav className="flex flex-1 flex-col gap-1 overflow-y-auto">{NAV.map((n) => link(n))}</nav>
             <button
               type="button"
-              onClick={() => {
-                logout();
+              onClick={async () => {
+                await logout();
                 router.push("/");
               }}
               className="mt-3 rounded-xl px-3 py-2 text-start text-sm font-semibold text-muted hover:bg-surface-2"

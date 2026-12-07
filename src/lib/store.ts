@@ -13,7 +13,13 @@ import type { Exercise, Locale } from "@/content/types";
 import { dayKey, addDays, weekKey } from "./dates";
 import { type Grade, newCard, review } from "./fsrs";
 import { type Account, emptyDay, emptyUserData, type DayStat, type Prefs, type ThemePref, type UserData } from "./model";
+import type { User } from "@supabase/supabase-js";
+import { cloudDeleteAccount, cloudEnabled, cloudSignIn, cloudSignOut, cloudSignUp, loadState, saveState } from "./cloud";
 import { hashPassword, newId, storage } from "./storage";
+
+export type SyncStatus = "off" | "synced" | "saving" | "offline" | "signedOut";
+export type RegisterResult = "ok" | "exists" | "confirm" | "offline" | "error";
+export type LoginResult = "ok" | "wrong" | "unconfirmed" | "migrate-confirm" | "offline" | "error";
 
 export interface Toast {
   id: string;
@@ -33,10 +39,15 @@ interface State {
   setLocale: (l: Locale) => void;
   setTheme: (t: ThemePref) => void;
 
-  register: (name: string, email: string, password: string) => Promise<"ok" | "exists">;
-  login: (email: string, password: string) => Promise<"ok" | "wrong">;
+  sync: { status: SyncStatus; at?: number };
+
+  register: (name: string, email: string, password: string) => Promise<RegisterResult>;
+  login: (email: string, password: string) => Promise<LoginResult>;
+  /** Signs a Supabase user in locally: loads their cloud progress or migrates progress from this device. */
+  adoptCloudUser: (user: User) => Promise<"ok" | "error">;
   continueAsGuest: (name: string) => void;
-  logout: () => void;
+  logout: () => Promise<void>;
+  deleteAccount: () => Promise<boolean>;
 
   update: (fn: (d: UserData) => void) => void;
   addXP: (n: number) => void;
@@ -81,6 +92,7 @@ export const useStore = create<State>()(
         if (!prev) return;
         const next: UserData = structuredClone(prev);
         fn(next);
+        next.updatedAt = Date.now();
         const goal = next.profile.dailyGoal;
         const before = prev.days[dayKey()]?.xp ?? 0;
         const after = next.days[dayKey()]?.xp ?? 0;
@@ -115,12 +127,19 @@ export const useStore = create<State>()(
         data: {},
         currentId: undefined,
         toasts: [],
+        sync: { status: "off" },
 
         setLocale: (locale) => set((s) => ({ prefs: { ...s.prefs, locale } })),
         setTheme: (theme) => set((s) => ({ prefs: { ...s.prefs, theme } })),
 
         register: async (name, email, password) => {
           const em = email.trim().toLowerCase();
+          if (cloudEnabled) {
+            const r = await cloudSignUp(name.trim(), em, password);
+            if (r.kind === "session") return (await get().adoptCloudUser(r.user)) === "ok" ? "ok" : "error";
+            if (r.kind === "error") return r.network ? "offline" : "error";
+            return r.kind;
+          }
           if (Object.values(get().accounts).some((a) => a.email === em)) return "exists";
           const salt = newId();
           const acc: Account = { id: newId(), name: name.trim(), email: em, salt, passHash: await hashPassword(password, salt), guest: false, createdAt: Date.now() };
@@ -129,7 +148,32 @@ export const useStore = create<State>()(
         },
         login: async (email, password) => {
           const em = email.trim().toLowerCase();
-          const acc = Object.values(get().accounts).find((a) => a.email === em);
+          const legacy = Object.values(get().accounts).find((a) => a.email === em && !a.cloud && a.salt);
+          const legacyOk = !!legacy && (await hashPassword(password, legacy.salt!)) === legacy.passHash;
+          const loginLocal = (acc: Account) => set((s) => ({ currentId: acc.id, data: s.data[acc.id] ? s.data : { ...s.data, [acc.id]: emptyUserData(acc.name) } }));
+          if (cloudEnabled) {
+            const r = await cloudSignIn(em, password);
+            if (r.kind === "session") {
+              if ((await get().adoptCloudUser(r.user)) === "ok") return "ok";
+              await cloudSignOut();
+              return "offline";
+            }
+            if (r.kind === "unconfirmed") return "unconfirmed";
+            if (r.kind === "error") {
+              if (legacyOk) return loginLocal(legacy!), "ok";
+              return r.network ? "offline" : "error";
+            }
+            // No cloud account yet: an account created on this device before cloud sync moves to the cloud.
+            if (legacyOk) {
+              const up = await cloudSignUp(legacy!.name, em, password);
+              if (up.kind === "session") return (await get().adoptCloudUser(up.user)) === "ok" ? "ok" : (loginLocal(legacy!), "ok");
+              if (up.kind === "exists") return "wrong";
+              loginLocal(legacy!);
+              return up.kind === "confirm" ? "migrate-confirm" : "ok";
+            }
+            return "wrong";
+          }
+          const acc = legacy;
           if (!acc || !acc.salt || (await hashPassword(password, acc.salt)) !== acc.passHash) return "wrong";
           set((s) => ({ currentId: acc.id, data: s.data[acc.id] ? s.data : { ...s.data, [acc.id]: emptyUserData(acc.name) } }));
           return "ok";
@@ -143,7 +187,84 @@ export const useStore = create<State>()(
           const acc: Account = { id: newId(), name: name.trim() || "Guest", guest: true, createdAt: Date.now() };
           set((s) => ({ accounts: { ...s.accounts, [acc.id]: acc }, data: { ...s.data, [acc.id]: emptyUserData(acc.name) }, currentId: acc.id }));
         },
-        logout: () => set({ currentId: undefined }),
+        adoptCloudUser: async (user) => {
+          const id = user.id;
+          const email = (user.email ?? "").toLowerCase();
+          const meta = (user.user_metadata ?? {}) as { name?: string };
+          const s = get();
+          const local = s.data[id];
+          const remote = await loadState(id);
+          // Without the cloud copy we must not create a new one (it would overwrite real progress).
+          if (remote === "error" && !local) return "error";
+          const legacy = Object.values(s.accounts).find((a) => !a.cloud && !a.guest && a.email === email);
+          const guest = s.currentId && s.accounts[s.currentId]?.guest ? s.accounts[s.currentId] : undefined;
+          let data: UserData;
+          let upload = false;
+          const dropped: string[] = [];
+          if (remote && remote !== "error" && (!local || remote.updatedAt >= (local.updatedAt ?? 0))) data = remote.data;
+          else if (local) {
+            data = local;
+            upload = remote !== "error";
+          } else if (legacy && s.data[legacy.id]) {
+            data = structuredClone(s.data[legacy.id]);
+            dropped.push(legacy.id);
+            upload = true;
+          } else if (guest && s.data[guest.id]) {
+            // A guest creating an account keeps everything learned so far.
+            data = structuredClone(s.data[guest.id]);
+            if (meta.name) data.profile.name = meta.name;
+            dropped.push(guest.id);
+            upload = true;
+          } else {
+            data = emptyUserData(meta.name || legacy?.name || email.split("@")[0] || "Learner");
+            upload = true;
+          }
+          const acc: Account = { id, name: data.profile.name, email, guest: false, cloud: true, createdAt: s.accounts[id]?.createdAt ?? Date.now() };
+          set((st) => {
+            const accounts = { ...st.accounts, [id]: acc };
+            const all = { ...st.data, [id]: data };
+            for (const d of dropped) {
+              delete accounts[d];
+              delete all[d];
+            }
+            return { accounts, data: all, currentId: id, sync: { status: remote === "error" ? "offline" : "synced", at: Date.now() } };
+          });
+          if (upload) await flushSync(true);
+          return "ok";
+        },
+        logout: async () => {
+          const s = get();
+          const id = s.currentId;
+          if (id && s.accounts[id]?.cloud) {
+            const saved = await flushSync();
+            await cloudSignOut();
+            // Progress is in the cloud: remove the copy on this device (unless it could not be uploaded yet).
+            set((st) => {
+              if (!saved) return { currentId: undefined, sync: { status: "off" } };
+              const accounts = { ...st.accounts };
+              const data = { ...st.data };
+              delete accounts[id];
+              delete data[id];
+              return { accounts, data, currentId: undefined, sync: { status: "off" } };
+            });
+            return;
+          }
+          set({ currentId: undefined });
+        },
+        deleteAccount: async () => {
+          const s = get();
+          const id = s.currentId;
+          if (!id) return false;
+          if (s.accounts[id]?.cloud && !(await cloudDeleteAccount())) return false;
+          set((st) => {
+            const accounts = { ...st.accounts };
+            const data = { ...st.data };
+            delete accounts[id];
+            delete data[id];
+            return { accounts, data, currentId: undefined, sync: { status: "off" } };
+          });
+          return true;
+        },
 
         update: (fn) => mutate(fn),
         addXP: (n) => mutate((d) => gainXP(d, n)),
@@ -263,6 +384,7 @@ export const useStore = create<State>()(
           const fresh = emptyUserData(prev.profile.name);
           fresh.profile = { ...prev.profile };
           fresh.settings = { ...prev.settings };
+          fresh.updatedAt = Date.now();
           set((s) => ({ data: { ...s.data, [id]: fresh } }));
         },
 
@@ -288,4 +410,77 @@ export function useUser(): UserData | undefined {
 
 export function useAccount(): Account | undefined {
   return useStore((s) => (s.currentId ? s.accounts[s.currentId] : undefined));
+}
+
+/* ─────────── Cloud sync (only for Supabase accounts) ─────────── */
+
+let saveTimer: ReturnType<typeof setTimeout> | undefined;
+let retryTimer: ReturnType<typeof setTimeout> | undefined;
+let dirty = false;
+let applyingRemote = false;
+
+const cloudId = () => {
+  const s = useStore.getState();
+  return s.currentId && s.accounts[s.currentId]?.cloud ? s.currentId : undefined;
+};
+
+/** Uploads the current learner's progress now. Resolves true when the cloud copy is up to date. */
+export async function flushSync(force = false): Promise<boolean> {
+  clearTimeout(saveTimer);
+  const id = cloudId();
+  if (!id) return true;
+  if (!dirty && !force) return true;
+  const data = useStore.getState().data[id];
+  if (!data) return true;
+  dirty = false;
+  useStore.setState({ sync: { status: "saving", at: useStore.getState().sync.at } });
+  const ok = await saveState(id, data);
+  if (cloudId() !== id) return ok;
+  if (ok) useStore.setState({ sync: { status: "synced", at: Date.now() } });
+  else {
+    dirty = true;
+    useStore.setState({ sync: { status: "offline", at: useStore.getState().sync.at } });
+    clearTimeout(retryTimer);
+    retryTimer = setTimeout(() => void flushSync(), 30_000);
+  }
+  return ok;
+}
+
+/** Downloads the cloud copy if another device saved something newer. */
+export async function pullSync(): Promise<void> {
+  const id = cloudId();
+  if (!id) return;
+  const remote = await loadState(id);
+  if (cloudId() !== id) return;
+  if (remote === "error") {
+    useStore.setState({ sync: { status: "offline", at: useStore.getState().sync.at } });
+    clearTimeout(retryTimer);
+    retryTimer = setTimeout(() => void pullSync(), 30_000);
+    return;
+  }
+  const local = useStore.getState().data[id];
+  if (remote && (!local || remote.updatedAt > (local.updatedAt ?? 0))) {
+    applyingRemote = true;
+    useStore.setState((s) => ({ data: { ...s.data, [id]: remote.data }, sync: { status: "synced", at: Date.now() } }));
+    applyingRemote = false;
+    dirty = false;
+  } else if (!remote || (local && remote.updatedAt < (local.updatedAt ?? 0))) {
+    await flushSync(true);
+  } else useStore.setState({ sync: { status: "synced", at: Date.now() } });
+}
+
+if (typeof window !== "undefined" && cloudEnabled) {
+  useStore.subscribe((s, prev) => {
+    const id = cloudId();
+    if (!id || applyingRemote || s.data[id] === prev.data[id] || s.currentId !== prev.currentId) return;
+    dirty = true;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => void flushSync(), 1500);
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") void flushSync();
+    else void pullSync();
+  });
+  // Back online: upload pending changes, then compare with the cloud copy (also covers changes made before a reload).
+  window.addEventListener("online", () => void flushSync().then(() => pullSync()));
 }

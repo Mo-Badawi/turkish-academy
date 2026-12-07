@@ -19,6 +19,8 @@ export interface Account {
   passHash?: string;
   salt?: string;
   guest: boolean;
+  /** Supabase account: progress is synced to the cloud. */
+  cloud?: boolean;
   createdAt: number;
 }
 
@@ -63,6 +65,8 @@ export interface Stat {
 }
 
 export interface UserData {
+  /** Last local change (ms). Decides which copy wins when syncing devices. */
+  updatedAt?: number;
   profile: {
     name: string;
     native: NativeLanguage;

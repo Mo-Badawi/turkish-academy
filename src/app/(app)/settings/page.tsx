@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { Download, LogOut, Play, RotateCcw } from "lucide-react";
+import { Cloud, CloudOff, Download, LogOut, Play, RotateCcw, Trash2, UserPlus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { PageHeader } from "@/components/ui/primitives";
@@ -10,6 +10,7 @@ import type { Locale, NativeLanguage } from "@/content/types";
 import { useT } from "@/i18n";
 import type { ThemePref } from "@/lib/model";
 import { speak, useTurkishVoices } from "@/lib/speech";
+import { cloudEnabled } from "@/lib/cloud";
 import { useAccount, useStore, useUser } from "@/lib/store";
 
 function Row({ label, children, htmlFor }: { label: string; children: React.ReactNode; htmlFor?: string }) {
@@ -46,6 +47,9 @@ export default function SettingsPage() {
   const update = useStore((s) => s.update);
   const resetProgress = useStore((s) => s.resetProgress);
   const logout = useStore((s) => s.logout);
+  const deleteAccount = useStore((s) => s.deleteAccount);
+  const sync = useStore((s) => s.sync);
+  const [deleting, setDeleting] = useState(false);
   const pushToast = useStore((s) => s.pushToast);
   const { voices, supported } = useTurkishVoices();
   const [name, setName] = useState(user.profile.name);
@@ -204,11 +208,36 @@ export default function SettingsPage() {
       <section className="card space-y-3 p-5">
         <h2 className="h-display text-xl">{t("settings.account")}</h2>
         <p className="text-sm">
-          <span className="font-semibold">{account?.guest ? t("settings.guestAccount") : t("settings.localAccount")}</span>
-          {account?.email && <span className="text-muted"> · {account.email}</span>}
+          <span className="font-semibold">{account?.cloud ? t("settings.cloudAccount") : account?.guest ? t("settings.guestAccount") : t("settings.localAccount")}</span>
+          {account?.email && (
+            <span className="text-muted" dir="ltr">
+              {" "}
+              · {account.email}
+            </span>
+          )}
         </p>
         <p className="text-sm text-muted">{t("settings.memberSince", { date: date(user.profile.startedAt) })}</p>
-        <p className="text-xs text-muted">{t("auth.localNote")}</p>
+        {account?.cloud ? (
+          <p data-testid="sync-status" data-status={sync.status} className={clsx("flex items-center gap-2 text-sm", sync.status === "offline" || sync.status === "signedOut" ? "text-bad" : "text-muted")}>
+            {sync.status === "offline" || sync.status === "signedOut" ? <CloudOff size={16} /> : <Cloud size={16} />}
+            {sync.status === "saving"
+              ? t("settings.syncSaving")
+              : sync.status === "offline"
+                ? t("settings.syncOffline")
+                : sync.status === "signedOut"
+                  ? t("settings.syncSignedOut")
+                  : sync.at
+                    ? t("settings.syncSynced", { time: new Date(sync.at).toLocaleTimeString(document.documentElement.lang || undefined, { hour: "2-digit", minute: "2-digit" }) })
+                    : t("auth.cloudNote")}
+          </p>
+        ) : (
+          <p className="text-xs text-muted">{t("auth.localNote")}</p>
+        )}
+        {cloudEnabled && account?.guest && (
+          <button type="button" className="btn-primary" onClick={() => router.push("/auth?mode=register&upgrade=1")}>
+            <UserPlus size={16} /> {t("settings.upgrade")}
+          </button>
+        )}
         <div className="flex flex-wrap gap-2 pt-2">
           <button type="button" className="btn-ghost" onClick={exportData}>
             <Download size={16} /> {t("settings.export")}
@@ -227,13 +256,31 @@ export default function SettingsPage() {
           <button
             type="button"
             className="btn-ghost"
-            onClick={() => {
-              logout();
+            onClick={async () => {
+              await logout();
               router.replace("/");
             }}
           >
             <LogOut size={16} /> {t("nav.logout")}
           </button>
+          {account && !account.guest && (
+            <button
+              type="button"
+              className="btn-ghost text-bad"
+              disabled={deleting}
+              onClick={async () => {
+                if (!confirm(t("settings.deleteConfirm"))) return;
+                setDeleting(true);
+                const ok = await deleteAccount();
+                setDeleting(false);
+                if (!ok) return pushToast({ kind: "info", title: t("settings.deleteFailed"), emoji: "⚠️" });
+                pushToast({ kind: "info", title: t("settings.deleted"), emoji: "👋" });
+                router.replace("/");
+              }}
+            >
+              <Trash2 size={16} /> {t("settings.deleteAccount")}
+            </button>
+          )}
         </div>
       </section>
     </div>
