@@ -4,7 +4,7 @@ An interactive Turkish course from A0 to C2 (all six CEFR levels complete) with 
 
 **▶ Try it live: https://mo-badawi.github.io/turkish-academy/**
 
-The live site is `index.html` in this repository — the whole app built into one self-contained file (`npm run build:single`, then copy `dist/turkish-academy.html` to `index.html`). Progress is saved in your browser only.
+The live site is `index.html` in this repository — the whole app built into one self-contained file (`npm run build:single`, then copy `dist/turkish-academy.html` to `index.html`). Accounts and progress sync through Supabase (see below); guests keep their progress in the browser.
 
 ## Run
 
@@ -50,9 +50,12 @@ Setup:
 2. SQL Editor → paste `supabase/schema.sql` → Run (safe to run again).
 3. Authentication → URL Configuration: set **Site URL** to the site (e.g. `https://<user>.github.io/turkish-academy/`) and add the same URL followed by `**` to **Redirect URLs**.
 4. Put the Project URL and the **anon / publishable** key in `src/lib/cloud-config.ts` (both are public by design). Never use the `service_role` / secret key in the app.
+   Once email sending works, set `EMAIL_SENDING` there to `true` to show the "Forgot your password?" link.
 5. Rebuild (`npm run build:single`, copy `dist/turkish-academy.html` to `index.html`).
 
 Supabase's built-in email sender is for testing only and allows very few emails per hour. Before real users sign up, add your own SMTP provider (Authentication → Emails → SMTP settings), or confirmation and reset emails will stop arriving.
+
+**Current state of the live project:** SMTP is not working yet, so "Confirm email" is turned off (sign-up is instant) and the "Forgot your password?" link is hidden. When the SMTP password is fixed: turn "Confirm email" back on (Authentication → Sign In / Providers → Email) and set `EMAIL_SENDING = true`.
 
 End-to-end tests for this flow were run against a local Supabase (`supabase start`): sign-up and confirmation, second device, offline and reconnect, password reset, guest and local-account migration, account deletion and the security rules.
 

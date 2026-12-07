@@ -7,6 +7,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useHydrated } from "@/components/Providers";
 import { LanguageSwitcher, Logo, ThemeToggle } from "@/components/ui/primitives";
 import { useT } from "@/i18n";
+import { EMAIL_SENDING } from "@/lib/cloud-config";
 import { cloudEnabled, cloudRequestReset, cloudResendConfirmation, cloudSetPassword, cloudUser } from "@/lib/cloud";
 import { useAccount, useStore, useUser } from "@/lib/store";
 
@@ -188,7 +189,7 @@ function AuthForm() {
                   {mode === "login" ? t("auth.login") : mode === "register" ? t("auth.register") : mode === "forgot" ? t("auth.forgotSend") : t("auth.resetSave")}
                 </button>
               </form>
-              {mode === "login" && cloudEnabled && (
+              {mode === "login" && cloudEnabled && EMAIL_SENDING && (
                 <button type="button" className="mt-3 w-full text-center text-sm text-muted hover:text-ink" onClick={() => go("forgot")}>
                   {t("auth.forgot")}
                 </button>
