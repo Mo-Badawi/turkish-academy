@@ -64,8 +64,8 @@ export default function AchievementsPage() {
             const at = user.achievements[a.id];
             const [cur, target] = a.progress(user);
             return (
-              <motion.div key={a.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.02 }} className={clsx("card flex flex-col items-center gap-2 p-4 text-center", !at && "opacity-70")}>
-                <span className={clsx("relative grid h-16 w-16 place-items-center rounded-2xl text-4xl", at ? "bg-gold-soft" : "bg-surface-2 grayscale")}>
+              <motion.div key={a.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i * 0.02, 0.3) }} className={clsx("card flex flex-col items-center gap-2 p-4 text-center", !at && "bg-surface/60")}>
+                <span className={clsx("relative grid h-16 w-16 place-items-center rounded-2xl text-4xl", at ? "bg-gold-soft" : "bg-surface-2 opacity-70 grayscale")}>
                   {a.emoji}
                   {!at && (
                     <span className="absolute -bottom-1 -end-1 grid h-6 w-6 place-items-center rounded-full bg-surface text-muted shadow-card">

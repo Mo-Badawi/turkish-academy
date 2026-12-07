@@ -15,6 +15,7 @@ export default {
         muted: token("muted"),
         line: token("line"),
         brand: { DEFAULT: token("brand"), soft: token("brand-soft"), ink: token("brand-ink") },
+        cobalt: { DEFAULT: token("cobalt"), soft: token("cobalt-soft") },
         accent: { DEFAULT: token("accent"), soft: token("accent-soft") },
         gold: { DEFAULT: token("gold"), soft: token("gold-soft"), ink: token("gold-ink") },
         good: { DEFAULT: token("good"), soft: token("good-soft") },

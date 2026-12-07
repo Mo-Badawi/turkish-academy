@@ -98,7 +98,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         className={clsx(
           "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition",
           compact && "flex-col gap-1 px-1 py-1.5 text-[11px]",
-          active ? "bg-brand-soft text-brand" : "text-muted hover:bg-surface-2 hover:text-ink",
+          active ? "bg-brand-soft text-brand shadow-[inset_0_-2px_0_rgb(var(--gold)/0.7)]" : "text-muted hover:bg-surface-2 hover:text-ink",
         )}
       >
         <span className="relative">
@@ -113,7 +113,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[17rem_1fr]">
       {/* Desktop sidebar */}
-      <aside aria-label={t("nav.menu")} className="sticky top-0 hidden h-dvh flex-col border-e border-line bg-surface/60 px-4 py-5 lg:flex">
+      <aside aria-label={t("nav.menu")} className="pattern-iznik sticky top-0 hidden h-dvh flex-col border-e border-line bg-surface/80 px-4 pb-5 pt-0 lg:flex">
+        <div className="tile-band -mx-4 mb-5" aria-hidden />
         <Link href="/dashboard" className="mb-6 px-2">
           <Logo />
         </Link>
@@ -133,6 +134,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="min-w-0">
         {/* Top bar */}
         <header className="sticky top-0 z-30 border-b border-line/70 bg-bg/85 backdrop-blur">
+          <div className="tile-band" aria-hidden />
           <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5">
             <button type="button" onClick={() => setOpen(true)} className="grid h-10 w-10 place-items-center rounded-xl border border-line bg-surface lg:hidden" aria-label={t("nav.menu")}>
               <Menu size={20} />

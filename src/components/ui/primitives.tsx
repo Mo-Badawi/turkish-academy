@@ -3,7 +3,7 @@
 import clsx from "clsx";
 import { motion } from "framer-motion";
 import { Languages, Moon, Snail, Sun, SunMoon, Volume2 } from "lucide-react";
-import { Fragment, useState } from "react";
+import { Fragment, useId, useState } from "react";
 import type { Locale } from "@/content/types";
 import { useT } from "@/i18n";
 import { speak } from "@/lib/speech";
@@ -39,13 +39,14 @@ export function RichText({ text, className }: { text: string; className?: string
   );
 }
 
+// İznik ceramic glazes: turquoise, cobalt, coral, saffron, emerald, tulip pink
 const TILE_BG = [
-  "from-[#fde7d9] to-[#f9d3c0] dark:from-[#3b2219] dark:to-[#2d1a14]",
-  "from-[#dff1ee] to-[#c6e8e3] dark:from-[#123a3a] dark:to-[#0d2b2c]",
-  "from-[#fbf0d0] to-[#f5e0a6] dark:from-[#3b3015] dark:to-[#2b2310]",
-  "from-[#e8e6fb] to-[#d6d2f7] dark:from-[#25224a] dark:to-[#1b1938]",
-  "from-[#fde2e7] to-[#f9cbd5] dark:from-[#3d1b24] dark:to-[#2c141b]",
-  "from-[#e2f2dc] to-[#cde8c2] dark:from-[#1f3a19] dark:to-[#162b12]",
+  "from-[#d6efed] to-[#b8e3df] dark:from-[#0f3a40] dark:to-[#0b2a30]",
+  "from-[#dfe6f8] to-[#c6d3f2] dark:from-[#1c2a5a] dark:to-[#141f44]",
+  "from-[#fbe2d9] to-[#f6caba] dark:from-[#43211c] dark:to-[#321813]",
+  "from-[#faefcf] to-[#f3dca0] dark:from-[#3e3114] dark:to-[#2d240e]",
+  "from-[#dcf0e2] to-[#c3e4cd] dark:from-[#143a26] dark:to-[#0e2b1c]",
+  "from-[#f9e1e7] to-[#f2c9d4] dark:from-[#3f1d29] dark:to-[#2e151e]",
 ];
 
 function hash(s: string) {
@@ -70,7 +71,7 @@ export function Illustration({ emoji, size = "md", className }: { emoji: string;
 
 export function ProgressBar({ value, className, tone = "brand", label }: { value: number; className?: string; tone?: "brand" | "gold" | "good" | "accent"; label?: string }) {
   const { t } = useT();
-  const color = { brand: "bg-brand", gold: "bg-gold", good: "bg-good", accent: "bg-accent" }[tone];
+  const color = { brand: "bg-gradient-to-r from-brand to-cobalt", gold: "bg-gradient-to-r from-gold to-accent", good: "bg-good", accent: "bg-accent" }[tone];
   return (
     <div className={clsx("h-2.5 w-full overflow-hidden rounded-full bg-surface-2", className)} role="progressbar" aria-label={label ?? t("common.progress")} aria-valuenow={Math.round(value * 100)} aria-valuemin={0} aria-valuemax={100}>
       <motion.div className={clsx("h-full rounded-full", color)} initial={{ width: 0 }} animate={{ width: `${Math.min(100, Math.max(0, value * 100))}%` }} transition={{ type: "spring", stiffness: 80, damping: 18 }} />
@@ -149,10 +150,17 @@ export function AudioButton({ text, slow = false, size = "md", label, className 
 
 export function Logo({ compact = false }: { compact?: boolean }) {
   const { t } = useT();
+  const gid = `logo-tile-${useId().replace(/:/g, "")}`;
   return (
     <span className="inline-flex items-center gap-2.5">
       <svg viewBox="0 0 40 40" className="h-9 w-9 shrink-0" aria-hidden>
-        <rect width="40" height="40" rx="12" className="fill-brand" />
+        <defs>
+          <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="rgb(var(--brand))" />
+            <stop offset="1" stopColor="rgb(var(--cobalt))" />
+          </linearGradient>
+        </defs>
+        <rect width="40" height="40" rx="12" fill={`url(#${gid})`} />
         <path d="M20 6l3.6 7.2 7.9-1.6-1.6 7.9L37 23l-7.1 3.5 1.6 7.9-7.9-1.6L20 40l-3.6-7.2-7.9 1.6 1.6-7.9L3 23l7.1-3.5-1.6-7.9 7.9 1.6z" className="fill-white/15" transform="scale(.8) translate(5 0)" />
         <circle cx="17" cy="20" r="7.5" className="fill-none stroke-white" strokeWidth="2.6" />
         <path d="M25.5 15.5l1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.4-2.5 1.4.6-2.8-2.1-1.9 2.8-.3z" className="fill-gold" />

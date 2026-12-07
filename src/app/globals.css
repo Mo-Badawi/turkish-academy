@@ -3,54 +3,71 @@
 @tailwind utilities;
 
 /* ─────────────────────────────────────────────────────────────
-   Turkish Academy design tokens
-   İznik turquoise (brand) · pomegranate (accent) · saffron (gold)
+   Turkish Academy design tokens — "a Turkish mosque"
+   Light: day in the mosque — limestone and ivory walls, İznik tiles
+          (turquoise, cobalt, coral-red), gilded calligraphy.
+   Dark:  night at the mosque — the deep blue of a dome after sunset,
+          lit by gold lamps (kandil) and turquoise tiles.
    ───────────────────────────────────────────────────────────── */
 :root {
-  --bg: 250 246 238;
-  --surface: 255 255 255;
-  --surface-2: 244 238 227;
-  --ink: 22 31 45;
-  --muted: 96 106 120;
-  --line: 227 219 204;
-  --brand: 12 108 122;
-  --brand-soft: 219 239 238;
-  --brand-ink: 7 72 83;
-  --accent: 178 50 40;
-  --accent-soft: 250 228 222;
-  --gold: 204 140 30;
-  --gold-soft: 250 237 203;
-  --gold-ink: 146 96 10;
-  --good: 24 118 70;
-  --good-soft: 220 244 229;
-  --bad: 180 40 48;
-  --bad-soft: 252 226 226;
-  --shadow: 32 40 60;
+  --bg: 247 242 231;
+  --surface: 255 253 248;
+  --surface-2: 240 232 216;
+  --ink: 23 33 56;
+  --muted: 78 85 104;
+  --line: 225 213 190;
+  --brand: 0 102 116;
+  --brand-soft: 214 238 236;
+  --brand-ink: 0 76 88;
+  --cobalt: 35 70 148;
+  --cobalt-soft: 223 230 248;
+  --accent: 186 52 40;
+  --accent-soft: 250 226 218;
+  --gold: 194 134 26;
+  --gold-soft: 249 236 200;
+  --gold-ink: 128 84 6;
+  --good: 18 112 72;
+  --good-soft: 218 242 228;
+  --bad: 176 34 44;
+  --bad-soft: 251 225 225;
+  --shadow: 40 44 70;
+  --glow-a: 0 110 124;
+  --glow-b: 194 134 26;
+  --glow-c: 35 70 148;
+  --glow-strength: 0.09;
+  --tile-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke-width='1.3'%3E%3Cpath d='M36 6l7.5 15 16-3.2-3.2 16L71 41.3l-14.7 7.4 3.2 16-16-3.2L36 76.5l-7.5-15-16 3.2 3.2-16L1 41.3l14.7-7.4-3.2-16 16 3.2z' transform='translate(0 -5)' stroke='%23006e7c' stroke-opacity='.16'/%3E%3Ccircle cx='36' cy='36' r='9' stroke='%23234694' stroke-opacity='.16'/%3E%3C/g%3E%3Ccircle cx='36' cy='36' r='2.2' fill='%23c2861a' fill-opacity='.30'/%3E%3Cg fill='%23ba3428' fill-opacity='.16'%3E%3Cpath d='M0 0c3 0 5 2 5 5-3 0-5-2-5-5zM72 0c-3 0-5 2-5 5 3 0 5-2 5-5zM0 72c3 0 5-2 5-5-3 0-5 2-5 5zM72 72c-3 0-5-2-5-5 3 0 5 2 5 5z'/%3E%3C/g%3E%3C/svg%3E");
   --font-sans: "Plus Jakarta Sans Variable", "IBM Plex Sans Arabic", system-ui, sans-serif;
   --font-display: "Fraunces Variable", Georgia, serif;
   color-scheme: light;
 }
 
 [data-theme="dark"] {
-  --bg: 10 16 27;
-  --surface: 18 26 40;
-  --surface-2: 26 36 54;
-  --ink: 236 232 224;
-  --muted: 148 158 174;
-  --line: 40 52 72;
-  --brand: 64 194 204;
-  --brand-soft: 17 50 58;
-  --brand-ink: 22 128 138;
-  --accent: 240 112 96;
-  --accent-soft: 68 30 30;
-  --gold: 240 186 84;
-  --gold-soft: 62 48 20;
-  --gold-ink: 240 186 84;
-  --good: 76 200 132;
-  --good-soft: 18 54 37;
-  --bad: 246 108 108;
-  --bad-soft: 70 26 30;
+  --bg: 8 15 33;
+  --surface: 14 25 49;
+  --surface-2: 21 35 65;
+  --ink: 241 234 219;
+  --muted: 160 170 192;
+  --line: 38 55 90;
+  --brand: 72 200 204;
+  --brand-soft: 13 52 66;
+  --brand-ink: 20 132 142;
+  --cobalt: 128 158 238;
+  --cobalt-soft: 26 38 82;
+  --accent: 244 126 102;
+  --accent-soft: 70 30 32;
+  --gold: 236 190 96;
+  --gold-soft: 60 46 18;
+  --gold-ink: 236 190 96;
+  --good: 92 206 146;
+  --good-soft: 16 54 40;
+  --bad: 248 116 116;
+  --bad-soft: 72 26 32;
   --shadow: 0 0 0;
+  --glow-a: 72 200 204;
+  --glow-b: 236 190 96;
+  --glow-c: 60 90 200;
+  --glow-strength: 0.13;
+  --tile-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke-width='1.3'%3E%3Cpath d='M36 6l7.5 15 16-3.2-3.2 16L71 41.3l-14.7 7.4 3.2 16-16-3.2L36 76.5l-7.5-15-16 3.2 3.2-16L1 41.3l14.7-7.4-3.2-16 16 3.2z' transform='translate(0 -5)' stroke='%2348c8cc' stroke-opacity='.13'/%3E%3Ccircle cx='36' cy='36' r='9' stroke='%23809eee' stroke-opacity='.14'/%3E%3C/g%3E%3Ccircle cx='36' cy='36' r='2.2' fill='%23ecbe60' fill-opacity='.35'/%3E%3Cg fill='%23f47e66' fill-opacity='.14'%3E%3Cpath d='M0 0c3 0 5 2 5 5-3 0-5-2-5-5zM72 0c-3 0-5 2-5 5 3 0 5-2 5-5zM0 72c3 0 5-2 5-5-3 0-5 2-5 5zM72 72c-3 0-5-2-5-5 3 0 5 2 5 5z'/%3E%3C/g%3E%3C/svg%3E");
   color-scheme: dark;
 }
 
@@ -63,6 +80,19 @@ html,
 body {
   background: rgb(var(--bg));
   color: rgb(var(--ink));
+}
+
+/* Soft light like sun through mosque windows (light) or gold lamps under a blue dome (dark) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(1100px 620px at 8% -12%, rgb(var(--glow-a) / var(--glow-strength)), transparent 62%),
+    radial-gradient(900px 520px at 102% 2%, rgb(var(--glow-b) / calc(var(--glow-strength) * 1.1)), transparent 60%),
+    radial-gradient(1100px 760px at 50% 112%, rgb(var(--glow-c) / calc(var(--glow-strength) * 0.9)), transparent 62%);
 }
 
 body {
@@ -91,9 +121,11 @@ body {
   }
   .btn-primary {
     @apply btn bg-brand text-white shadow-press hover:brightness-110 dark:text-[rgb(var(--bg))];
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.14), transparent 55%);
   }
   .btn-accent {
     @apply btn bg-accent text-white hover:brightness-110 dark:text-[rgb(var(--bg))];
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.14), transparent 55%);
   }
   .btn-ghost {
     @apply btn border border-line bg-surface text-ink hover:bg-surface-2;
@@ -115,13 +147,21 @@ body {
   }
 }
 
-/* Subtle İznik-inspired star tile used behind hero areas */
+/* İznik tile pattern behind hero areas: turquoise star, cobalt ring, coral tulip buds, gold centre */
 .pattern-iznik {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%230c6c7a' stroke-opacity='.10' stroke-width='1.2'%3E%3Cpath d='M32 4l7 14 15-3-3 15 14 7-14 7 3 15-15-3-7 14-7-14-15 3 3-15L-1 37l14-7-3-15 15 3z'/%3E%3Ccircle cx='32' cy='32' r='7'/%3E%3C/g%3E%3C/svg%3E");
+  background-image: var(--tile-pattern);
 }
-[data-theme="dark"] .pattern-iznik {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%2340c2cc' stroke-opacity='.08' stroke-width='1.2'%3E%3Cpath d='M32 4l7 14 15-3-3 15 14 7-14 7 3 15-15-3-7 14-7-14-15 3 3-15L-1 37l14-7-3-15 15 3z'/%3E%3Ccircle cx='32' cy='32' r='7'/%3E%3C/g%3E%3C/svg%3E");
+
+
+/* Çini border: the painted tile band that runs along mosque walls */
+.tile-band {
+  height: 12px;
+  background-repeat: repeat-x;
+  background-size: auto 12px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='12' viewBox='0 0 48 12'%3E%3Crect width='48' height='12' fill='%231d3f8a'/%3E%3Crect width='48' height='1.2' fill='%23d9a53a'/%3E%3Crect y='10.8' width='48' height='1.2' fill='%23d9a53a'/%3E%3Cpath d='M12 1.6l4.4 4.4-4.4 4.4L7.6 6zM36 1.6l4.4 4.4-4.4 4.4L31.6 6z' fill='%2319a2ad'/%3E%3Cpath d='M12 3.6l2.4 2.4L12 8.4 9.6 6z' fill='%23f4ead2'/%3E%3Cpath d='M36 3.6l2.4 2.4L36 8.4 33.6 6z' fill='%23f4ead2'/%3E%3Ccircle cx='12' cy='6' r='1' fill='%23e0573f'/%3E%3Ccircle cx='36' cy='6' r='1' fill='%23e0573f'/%3E%3Cpath d='M24 2.8c1.6 1 2 2.4 0 4.6-2-2.2-1.6-3.6 0-4.6zM0 2.8c1.6 1 2 2.4 0 4.6M48 2.8c-1.6 1-2 2.4 0 4.6' fill='%23e0573f'/%3E%3Cpath d='M22.6 7.6h2.8L24 9.4z' fill='%233aa86b'/%3E%3C/svg%3E");
 }
+
+/* A whisper of tilework over the whole page */
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
