@@ -23,6 +23,13 @@ create table if not exists public.learner_state (
   constraint learner_state_size check (pg_column_size(data) < 1000000)
 );
 
+-- Explicit table access (newer Supabase projects grant nothing by default).
+-- The public (anon) key gets no access at all; signed-in users get only what
+-- the app needs, and row-level security below limits them to their own rows.
+revoke all on public.profiles, public.learner_state from anon, authenticated;
+grant select, insert, update, delete on public.learner_state to authenticated;
+grant select, update on public.profiles to authenticated;
+
 alter table public.profiles enable row level security;
 alter table public.learner_state enable row level security;
 
