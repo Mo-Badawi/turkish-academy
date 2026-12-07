@@ -111,7 +111,7 @@ function AuthForm() {
   const title = mode === "login" ? t("auth.loginTitle") : mode === "register" ? (upgrade ? t("auth.upgradeTitle") : t("auth.registerTitle")) : mode === "forgot" ? t("auth.forgotTitle") : t("auth.resetTitle");
 
   return (
-    <div className="pattern-iznik grid min-h-dvh place-items-center px-4 py-10">
+    <div className="grid min-h-dvh place-items-center px-4 py-10">
       <div className="fixed end-4 top-4 flex gap-2">
         <LanguageSwitcher />
         <ThemeToggle />

@@ -52,7 +52,7 @@ export function AnswerReview({ result }: { result: PlayerResult }) {
       {graded.map((ex) => {
         const ok = result.firstTry[ex.id];
         return (
-          <li key={ex.id} className={clsx("rounded-2xl border p-3 text-sm", ok ? "border-good/30 bg-good-soft/40" : "border-bad/30 bg-bad-soft/40")}>
+          <li key={ex.id} className={clsx("rounded-2xl border p-3 text-sm", ok ? "border-good/30 bg-good-soft" : "border-bad/30 bg-bad-soft")}>
             <div className="flex items-start gap-2">
               <span className={clsx("mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-white", ok ? "bg-good" : "bg-bad")}>{ok ? <Check size={12} strokeWidth={3} /> : <X size={12} strokeWidth={3} />}</span>
               <div className="min-w-0 flex-1">

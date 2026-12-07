@@ -88,7 +88,7 @@ export default function LessonPage() {
     const nextAny = LESSONS.find((l) => !user.lessons[l.id]?.completed && lessonUnlocked(user, l));
     const wrong = result.r.exercises.filter((e) => e.id in result.r.firstTry && !result.r.firstTry[e.id]);
     return (
-      <div className="pattern-iznik min-h-dvh px-4 py-10">
+      <div className="min-h-dvh px-4 py-10">
         <div className="mx-auto max-w-2xl space-y-6">
           <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="text-center">
             <div className="mx-auto w-fit">

@@ -50,7 +50,7 @@ export function CompareNote({ compare }: { compare?: { ar?: L10n; en?: L10n } })
   return (
     <div className="space-y-3">
       {notes.map((n) => (
-        <div key={n.label} className="rounded-2xl border border-brand/25 bg-brand-soft/60 p-4">
+        <div key={n.label} className="rounded-2xl border border-brand/25 bg-brand-soft p-4">
           <p className="mb-1 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-brand">
             <Languages size={14} /> {n.label}
           </p>

@@ -28,7 +28,7 @@ function TestCard({ test }: { test: Test }) {
   const isLocked = locked(test, user);
   const count = test.exercises?.length ?? (test.kind === "vocabulary" ? 15 : 12);
   return (
-    <Link href={`/exam/${test.id}`} className={clsx("card flex gap-4 p-4 transition hover:-translate-y-0.5 hover:shadow-lift", isLocked && "border-dashed bg-surface-2/50 [&_img]:grayscale")}>
+    <Link href={`/exam/${test.id}`} className={clsx("card flex gap-4 p-4 transition hover:-translate-y-0.5 hover:shadow-lift", isLocked && "border-dashed bg-surface-2 [&_img]:grayscale")}>
       <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-surface-2 text-2xl">{isLocked ? <Lock size={20} className="text-muted" /> : EMOJI[test.kind]}</span>
       <span className="min-w-0 flex-1">
         <span className="block font-bold">{loc(test.title)}</span>

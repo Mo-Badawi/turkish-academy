@@ -184,7 +184,7 @@ export default function ReviewPage() {
       <PageHeader title={t("review.title")} subtitle={t("review.subtitle")} emoji="🧠" />
 
       {done !== null && (
-        <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="card flex items-center gap-4 border-good/40 bg-good-soft/50 p-5">
+        <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="card flex items-center gap-4 border-good/40 bg-good-soft p-5">
           <span className="text-4xl">🎉</span>
           <div>
             <p className="text-lg font-bold">{t("review.sessionDone")}</p>

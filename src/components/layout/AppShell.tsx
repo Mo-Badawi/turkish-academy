@@ -113,7 +113,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[17rem_1fr]">
       {/* Desktop sidebar */}
-      <aside aria-label={t("nav.menu")} className="pattern-iznik sticky top-0 hidden h-dvh flex-col border-e border-line bg-surface/80 px-4 pb-5 pt-0 lg:flex">
+      <aside aria-label={t("nav.menu")} className="sticky top-0 hidden h-dvh flex-col border-e border-line bg-surface/90 px-4 pb-5 pt-0 lg:flex">
         <div className="tile-band -mx-4 mb-5" aria-hidden />
         <Link href="/dashboard" className="mb-6 px-2">
           <Logo />

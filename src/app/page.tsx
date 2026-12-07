@@ -73,7 +73,7 @@ export default function Landing() {
         </div>
       </header>
 
-      <section className="pattern-iznik relative">
+      <section className="relative">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 lg:grid-cols-[1.15fr_1fr] lg:py-20">
           <div>
             <p className="chip mb-5 border-brand/30 text-brand">{t("landing.eyebrow")}</p>
@@ -110,7 +110,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="bg-surface-2/60 py-16">
+      <section className="bg-surface-2/90 py-16">
         <div className="mx-auto max-w-6xl px-4">
           <h2 className="h-display text-3xl sm:text-4xl">{t("landing.pathTitle")}</h2>
           <p className="mb-8 mt-2 text-muted">{t("landing.pathSubtitle")}</p>

@@ -119,7 +119,7 @@ function RolePlay({ s, onDone }: { s: Scenario; onDone: () => void }) {
       </div>
       <AnimatePresence>
         {myTurn && (
-          <motion.div key={pos} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="mt-5 rounded-2xl border-2 border-brand/30 bg-brand-soft/40 p-4">
+          <motion.div key={pos} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="mt-5 rounded-2xl border-2 border-brand/30 bg-brand-soft p-4">
             <p className="mb-1 font-bold text-brand">{t("realLife.yourTurn")}</p>
             <p className="mb-3 text-sm text-muted">💬 {gloss(line.gloss)}</p>
             <div className="space-y-2">

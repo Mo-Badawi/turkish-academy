@@ -93,7 +93,7 @@ export default function GrammarTopicPage() {
         </section>
       )}
 
-      <section className="card flex flex-col items-start gap-3 bg-brand-soft/40 p-5 sm:flex-row sm:items-center sm:justify-between">
+      <section className="card flex flex-col items-start gap-3 bg-brand-soft p-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="font-bold">{t("grammar.practise")}</p>
           <p className="text-sm text-muted">

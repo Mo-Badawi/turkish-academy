@@ -166,7 +166,7 @@ export function Player({
   const exTotal = queue.filter((q) => q.step.kind === "exercise").length;
 
   return (
-    <div className="min-h-dvh bg-bg pb-44">
+    <div className="min-h-dvh pb-44">
       <header className="sticky top-0 z-30 border-b border-line/60 bg-bg/90 backdrop-blur">
         <div className="tile-band" aria-hidden />
         <div className="mx-auto flex max-w-3xl items-center gap-4 px-4 py-3">

@@ -81,7 +81,7 @@ function PracticeInner() {
   if (result) {
     const score = result.r.graded ? result.r.correct / result.r.graded : 1;
     return (
-      <div className="pattern-iznik min-h-dvh px-4 py-10">
+      <div className="min-h-dvh px-4 py-10">
         <div className="mx-auto max-w-2xl space-y-6">
           <div className="text-center">
             <div className="mx-auto w-fit">
