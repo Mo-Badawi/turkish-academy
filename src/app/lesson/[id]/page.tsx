@@ -47,7 +47,7 @@ export default function LessonPage() {
 
   if (!lesson) {
     return (
-      <div className="grid min-h-dvh place-items-center p-6 text-center">
+      <div className="paper page-panel grid place-items-center p-6 text-center">
         <div>
           <h1 className="h-display text-3xl">{t("notFound.title")}</h1>
           <Link href="/learn" className="btn-primary mt-6">
@@ -67,7 +67,7 @@ export default function LessonPage() {
         ? t("learn.unlockHint", { name: loc(prevUnit.destination) })
         : t("learn.prevLessonFirst");
     return (
-      <main className="grid min-h-dvh place-items-center p-6 text-center">
+      <main className="paper page-panel grid place-items-center p-6 text-center">
         <div className="card max-w-md p-8">
           <Illustration emoji="🔒" size="lg" className="mx-auto" />
           <h1 className="h-display mt-4 text-2xl">{loc(lesson.title)}</h1>
@@ -88,7 +88,7 @@ export default function LessonPage() {
     const nextAny = LESSONS.find((l) => !user.lessons[l.id]?.completed && lessonUnlocked(user, l));
     const wrong = result.r.exercises.filter((e) => e.id in result.r.firstTry && !result.r.firstTry[e.id]);
     return (
-      <div className="min-h-dvh px-4 py-10">
+      <div className="paper page-panel px-4 py-10">
         <div className="mx-auto max-w-2xl space-y-6">
           <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="text-center">
             <div className="mx-auto w-fit">

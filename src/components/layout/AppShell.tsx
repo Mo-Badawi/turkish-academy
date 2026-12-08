@@ -133,7 +133,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <div className="min-w-0">
         {/* Top bar */}
-        <header className="sticky top-0 z-30 border-b border-line/70 bg-bg/85 backdrop-blur">
+        <header className="sticky top-0 z-30 border-b border-line/70 bg-bg/95 backdrop-blur">
           <div className="tile-band" aria-hidden />
           <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5">
             <button type="button" onClick={() => setOpen(true)} className="grid h-10 w-10 place-items-center rounded-xl border border-line bg-surface lg:hidden" aria-label={t("nav.menu")}>
@@ -155,7 +155,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="mx-auto max-w-6xl px-4 pb-28 pt-6 lg:pb-12">{children}</main>
+        <div className="px-2 pb-24 pt-2 sm:px-4 sm:pt-4 lg:px-6 lg:pb-6 lg:pt-6">
+          <main className="paper mx-auto max-w-6xl px-4 pb-8 pt-6 sm:px-6 lg:px-8 lg:pb-10">{children}</main>
+        </div>
       </div>
 
       {/* Mobile bottom navigation */}

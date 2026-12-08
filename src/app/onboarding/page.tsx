@@ -48,7 +48,7 @@ export default function Onboarding() {
   const card = (selected: boolean) => clsx("flex w-full items-center gap-4 rounded-2xl border-2 p-4 text-start transition", selected ? "border-brand bg-brand-soft" : "border-line bg-surface hover:border-brand/40");
 
   return (
-    <main className="min-h-dvh px-4 py-8">
+    <main className="paper page-panel px-4 py-8">
       <div className="mx-auto max-w-xl">
         <div className="mb-6 flex items-center justify-between gap-4">
           <Logo compact />

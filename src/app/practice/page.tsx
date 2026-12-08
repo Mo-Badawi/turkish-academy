@@ -65,7 +65,7 @@ function PracticeInner() {
 
   if (steps && !steps.length) {
     return (
-      <div className="grid min-h-dvh place-items-center p-6 text-center">
+      <div className="paper page-panel grid place-items-center p-6 text-center">
         <div className="card max-w-md p-8">
           <Illustration emoji="✅" size="lg" className="mx-auto" />
           <p className="mt-4 text-lg font-semibold">{t("review.noMistakes")}</p>
@@ -81,7 +81,7 @@ function PracticeInner() {
   if (result) {
     const score = result.r.graded ? result.r.correct / result.r.graded : 1;
     return (
-      <div className="min-h-dvh px-4 py-10">
+      <div className="paper page-panel px-4 py-10">
         <div className="mx-auto max-w-2xl space-y-6">
           <div className="text-center">
             <div className="mx-auto w-fit">

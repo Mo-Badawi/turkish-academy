@@ -124,7 +124,7 @@ export default function ExamPage() {
 
   if (!test) {
     return (
-      <main className="grid min-h-dvh place-items-center p-6 text-center">
+      <main className="paper page-panel grid place-items-center p-6 text-center">
         <div>
           <h1 className="h-display text-3xl">{t("notFound.title")}</h1>
           <Link href="/tests" className="btn-primary mt-6">
@@ -143,7 +143,7 @@ export default function ExamPage() {
     const unit = test.unit ? UNIT_BY_ID[test.unit] : undefined;
     const nextUnit = unit ? UNITS.find((u) => u.level === unit.level && u.order === unit.order + 1) : undefined;
     return (
-      <main className="min-h-dvh px-4 py-10">
+      <main className="paper page-panel px-4 py-10">
         <div className="mx-auto max-w-2xl space-y-6">
           <motion.div initial={{ scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="text-center">
             <div className="mx-auto w-fit">
@@ -225,7 +225,7 @@ export default function ExamPage() {
   const count = test.exercises?.length ?? (test.kind === "vocabulary" ? 15 : 12);
   const best = user.tests[test.id];
   return (
-    <main className="grid min-h-dvh place-items-center px-4 py-10">
+    <main className="paper page-panel grid place-items-center px-4 py-10">
       <div className="card w-full max-w-lg p-6 text-center sm:p-8">
         <div className="mx-auto w-fit">
           <Illustration emoji={reason ? "🔒" : test.kind === "placement" ? "🧭" : test.kind === "final" ? "🎓" : test.kind === "checkpoint" ? "🚩" : "📝"} size="xl" />

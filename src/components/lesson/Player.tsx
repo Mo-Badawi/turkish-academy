@@ -167,7 +167,7 @@ export function Player({
 
   return (
     <div className="min-h-dvh pb-44">
-      <header className="sticky top-0 z-30 border-b border-line/60 bg-bg/90 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-line/60 bg-bg/95 backdrop-blur">
         <div className="tile-band" aria-hidden />
         <div className="mx-auto flex max-w-3xl items-center gap-4 px-4 py-3">
           <button type="button" onClick={exit} className="grid h-10 w-10 place-items-center rounded-xl text-muted transition hover:bg-surface-2" aria-label={t("lesson.quit")}>
@@ -178,7 +178,7 @@ export function Player({
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl px-4 pt-6">
+      <main className="paper mx-2 mt-3 max-w-3xl px-4 pb-8 pt-6 sm:mx-auto sm:mt-6 sm:px-6">
         {title && <h1 className="sr-only">{title}</h1>}
         <VoiceNotice compact />
         <AnimatePresence mode="wait">
